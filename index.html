@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Alex Doe — PiOS Portfolio</title>
+<title>Saiman Pokhrel — PiOS Portfolio</title>
 <meta name="claude:search" content="A personal portfolio styled as a Raspberry Pi desktop operating system. Visitors boot up, log in, then open folders, text files, and a working terminal to read about the owner, projects, skills and contact details. Grey top panel, draggable windows, file manager and terminal emulator.">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Noto+Sans+Mono&display=swap" rel="stylesheet">
 <style>
@@ -26,6 +26,7 @@ button{font:inherit;cursor:pointer}
 .btn{background:var(--sel);color:#fff;border:0;border-radius:3px;padding:8px 16px;width:100%;margin-top:6px}
 .hint{font-size:12px;opacity:.7;margin-top:10px}
 #err{color:#d33;font-size:12px;min-height:18px}
+.masked{-webkit-text-security:disc;text-security:disc}
 #desk{background:var(--wall) radial-gradient(ellipse at 70% 80%,#a24b63 0,transparent 60%)}
 #panel{position:absolute;top:0;left:0;right:0;height:36px;background:var(--panel);color:var(--panel-t);display:flex;align-items:center;gap:4px;padding:0 6px;border-bottom:1px solid var(--line);z-index:9000}
 #panel button{background:none;border:0;color:inherit;padding:4px 8px;border-radius:3px;font-size:16px}
@@ -69,13 +70,12 @@ a{color:var(--sel)}
 
 <div id="login" class="screen">
   <div class="greeter">
-    <div class="avatar">A</div>
-    <div style="font-weight:600">raspberrypi login</div>
-    <input id="user" value="guest" aria-label="Username">
-    <input id="pass" type="password" placeholder="Password" aria-label="Password">
+    <div class="avatar">S</div>
+    <div style="font-weight:600;font-size:18px">saiman</div>
+    <div class="hint" style="margin:4px 0 12px">raspberrypi</div>
     <div id="err"></div>
     <button class="btn" id="go">Log in</button>
-    <div class="hint">User: guest · Password: raspberry</div>
+    <div class="hint">Press Log in or Enter to start the session</div>
   </div>
 </div>
 
@@ -100,15 +100,23 @@ a{color:var(--sel)}
 </div>
 
 <script>
-const ME={name:"Alex Doe",role:"Full-stack developer & maker",email:"alex@example.com",gh:"https://github.com/alexdoe"};
+const ME={name:"Saiman Pokhrel",role:"Entrepreneur | Computer Engineer | IoT & Emerging Technology Enthusiast"};
 const FS={
- "About":{"about.txt":`Hi, I'm ${ME.name}.\n${ME.role}.\n\nI build web apps, tinker with single-board computers and like small, fast tools. Based in Kathmandu, open to remote work.`},
+ "About":{"bio.txt":`${ME.name}\n${ME.role}\n\nSaiman Pokhrel is a Nepal-based entrepreneur, computer engineer, and technology enthusiast passionate about building practical solutions at the intersection of engineering, innovation, and entrepreneurship.\n\nHis work and interests span Internet of Things (IoT), embedded systems, artificial intelligence, robotics, cybersecurity, automotive technology, and environmental monitoring. He enjoys transforming ideas into real-world products through hardware prototyping, software development, connected systems, and applied research.`},
+ "Ventures":{
+  "harihar-motors.txt":"Harihar Motors\nAuthorized Honda two-wheeler dealership\nTandi, Chitwan, Nepal",
+  "infiniti-tech-labs.txt":"INFINITI TECH LABS PVT. LTD.\nA technology venture focused on innovation and technology-driven solutions."},
  "Projects":{
-  "weather-station.md":"# Weather Station\nPi-powered sensor hub logging temperature and humidity to a live dashboard.\nStack: Python, Flask, Chart.js",
-  "task-flow.md":"# TaskFlow\nA kanban app with real-time sync for small teams.\nStack: React, Node.js, PostgreSQL",
-  "retro-arcade.md":"# Retro Arcade\nBrowser games written in vanilla JS with a CRT shader.\nStack: JavaScript, Canvas, WebGL"},
- "Skills":{"skills.txt":"Languages: JavaScript, Python, C, SQL\nWeb: HTML, CSS, React, Node.js\nTools: Linux, Git, Docker\nHardware: Raspberry Pi, Arduino, GPIO"},
- "Documents":{"resume.txt":`${ME.name} — Resume\n\n2023–now  Developer, Freelance\n2021–2023 Junior Dev, Studio X\n\nEducation: BSc Computer Science`}
+  "environmental-monitoring.md":"# IoT Environmental Monitoring\nDeveloping IoT-based systems that sense and report environmental conditions.",
+  "lora-sensor-network.md":"# LoRa Sensor Networks\nLoRa-enabled, long-range, low-power wireless sensor networks.",
+  "embedded-ai.md":"# Embedded AI & Smart Devices\nIntelligent software running on affordable edge hardware.",
+  "automotive-diagnostics.md":"# Automotive Electronic Diagnostics\nElectronic diagnostic systems for vehicles.",
+  "README.md":"Focus: combining affordable hardware, intelligent software, and wireless communication to address real-world challenges."},
+ "Interests":{"areas-of-interest.txt":"- Entrepreneurship and Business Innovation\n- Internet of Things (IoT) and Embedded Systems\n- Artificial Intelligence and Edge Computing\n- Robotics and Automation\n- Automotive Electronics and Cybersecurity\n- Environmental Monitoring and Climate Technology\n- Wireless Communication and LoRa Networks\n- Science Diplomacy and Technology Policy\n- Research, Development and Innovation"},
+ "Community":{
+  "bagmati-unesco-club.txt":"Bagmati UNESCO Club\nRoles: Secretary; Science Division Lead\n\nEngaged with initiatives around AI ethics, science and technology, sustainable development, and youth participation in international platforms.\n\nAlso interested in science diplomacy, youth engagement, technology policy, and international collaboration.",
+  "tech-communities.txt":"Contributions to technology communities through robotics, IoT initiatives, hackathons, mentoring, and collaborative learning activities."},
+ "Documents":{"vision.txt":"Vision\n\nTo build impactful technology-driven ventures, develop practical engineering solutions, and contribute to a more connected, intelligent, and sustainable future through innovation, research, and entrepreneurship."}
 };
 const $=s=>document.querySelector(s);
 const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('#'+id).classList.add('on')};
@@ -116,18 +124,18 @@ const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.remo
 // Boot
 const LOG=["Booting PiOS kernel 6.6.20-v8+","Mounting root filesystem","Starting Network Manager","Starting Bluetooth service","Loading portfolio data","Starting Light Display Manager"];
 function boot(){show('boot');const b=$('#boot');b.innerHTML='';let i=0;
- const t=setInterval(()=>{if(i<LOG.length){b.innerHTML+=`[ <span class="ok">OK</span> ] ${LOG[i++]}\n`}else{clearInterval(t);setTimeout(()=>{show('login');$('#pass').value='';$('#pass').focus()},400)}},260)}
+ const t=setInterval(()=>{if(i<LOG.length){b.innerHTML+=`[ <span class="ok">OK</span> ] ${LOG[i++]}\n`}else{clearInterval(t);setTimeout(()=>{show('login');$('#go').focus()},400)}},260)}
 boot();
 
 // Login
-function login(){if($('#pass').value==='raspberry'||$('#pass').value===''&&false){$('#err').textContent='';show('desk');open('about')}else{$('#err').textContent='Wrong password. Try "raspberry".'}}
-$('#go').onclick=login;$('#pass').onkeydown=e=>e.key==='Enter'&&login();
+function login(){$('#go').textContent='Logging in…';setTimeout(()=>{$('#go').textContent='Log in';show('desk');open('about')},500)}
+$('#go').onclick=login;document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#login').classList.contains('on')){e.preventDefault();login()}});
 
 // Clock
 setInterval(()=>$('#clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),1000);
 
 // Desktop icons
-const DESK=[["about","👤","About me"],["files","📁","Home"],["projects","🗂️","Projects"],["resume","📄","resume.txt"],["term","🖥️","Terminal"],["contact","✉️","Contact"],["trash","🗑️","Wastebasket"]];
+const DESK=[["about","👤","About me"],["files","📁","Home"],["projects","🗂️","Projects"],["ventures","🏢","Ventures"],["resume","📄","vision.txt"],["term","🖥️","Terminal"],["contact","✉️","Contact"],["trash","🗑️","Wastebasket"]];
 $('#icons').innerHTML=DESK.map(([k,i,l])=>`<button class="icon" data-open="${k}"><span>${i}</span>${l}</button>`).join('');
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){open(o.dataset.open);$('#menu').classList.remove('on')}
  if(!e.target.closest('#menu,#mbtn'))$('#menu').classList.remove('on')});
@@ -173,9 +181,10 @@ function files(dir){
 function open(k){
  if(k==='files')return files();
  if(k==='projects')return files('Projects');
- if(k==='resume')return file('Documents','resume.txt');
- if(k==='about')return win('about','About me',`<h2>${ME.name}</h2><p>${ME.role}. I build things for the web and for tiny computers.</p><p>Open <b>Projects</b> to see my work, or try the <b>Terminal</b> and type <span class="mono">help</span>.</p>`,420,260);
- if(k==='contact')return win('contact','Contact',`<h2>Get in touch</h2><p>Email: <a href="mailto:${ME.email}">${ME.email}</a></p><p>GitHub: <a href="${ME.gh}" target="_blank" rel="noopener">${ME.gh.replace('https://','')}</a></p>`,380,220);
+ if(k==='ventures')return files('Ventures');
+ if(k==='resume')return file('Documents','vision.txt');
+ if(k==='about')return win('about','About me',`<h2>${ME.name}</h2><p><b>${ME.role}</b></p><p>Nepal-based entrepreneur and computer engineer building practical solutions at the intersection of engineering, innovation, and entrepreneurship.</p><p>Runs <b>Harihar Motors</b> (authorized Honda two-wheeler dealership, Tandi, Chitwan) and <b>INFINITI TECH LABS PVT. LTD.</b></p><p>Explore the <b>Home</b> folder for projects, interests and community work, or open the <b>Terminal</b> and type <span class="mono">help</span>.</p>`,460,340);
+ if(k==='contact')return win('contact','Contact',`<h2>Get in touch</h2><p>${ME.name}<br>Tandi, Chitwan, Nepal</p><p>Harihar Motors · INFINITI TECH LABS PVT. LTD.</p>`,380,220);
  if(k==='trash')return win('trash','Wastebasket','<p>The wastebasket is empty.</p>',320,160);
  if(k==='term')return term()}
 function term(){
@@ -189,9 +198,9 @@ function term(){
    case'whoami':r=`${ME.name} — ${ME.role}`;break;
    case'ls':r=arg&&FS[arg]?Object.keys(FS[arg]).join('  '):Object.keys(FS).join('/  ')+'/';break;
    case'cat':{const m=all.find(([,f])=>f===arg);r=m?FS[m[0]][m[1]]:`cat: ${arg||'?'}: No such file`;break}
-   case'open':['about','files','projects','contact','resume'].includes(arg)?(open(arg),r='Opening '+arg):r='Apps: about, files, projects, contact, resume';break;
+   case'open':['about','files','projects','ventures','contact','resume'].includes(arg)?(open(arg),r='Opening '+arg):r='Apps: about, files, projects, ventures, contact, resume';break;
    case'date':r=new Date().toString();break;
-   case'neofetch':r=`guest@raspberrypi\nOS: PiOS (portfolio edition)\nUser: ${ME.name}\nShell: bash-lite\nProjects: ${Object.keys(FS.Projects).length}`;break;
+   case'neofetch':r=`saiman@raspberrypi\nOS: PiOS (portfolio edition)\nUser: ${ME.name}\nRole: Entrepreneur, Computer Engineer\nBase: Chitwan, Nepal\nVentures: Harihar Motors, INFINITI TECH LABS\nFocus: IoT, Embedded AI, LoRa, Robotics`;break;
    case'clear':out.textContent='';inp.value='';return;
    case'exit':kill('term');return;
    case undefined:case'':break;
