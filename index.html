@@ -1,252 +1,202 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Saiman Pokhrel | System Online</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"/>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
-    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.11/typed.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/waypoints/4.0.1/jquery.waypoints.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alex Doe — PiOS Portfolio</title>
+<meta name="claude:search" content="A personal portfolio styled as a Raspberry Pi desktop operating system. Visitors boot up, log in, then open folders, text files, and a working terminal to read about the owner, projects, skills and contact details. Grey top panel, draggable windows, file manager and terminal emulator.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Noto+Sans+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--panel:#ededed;--panel-t:#222;--win:#fafafa;--win-t:#1d1d1d;--title:#dcdcdc;--sel:#4a90d9;--line:#bdbdbd;--wall:#5a2a3a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--panel:#2d2d2d;--panel-t:#eee;--win:#262626;--win-t:#e8e8e8;--title:#3a3a3a;--line:#4a4a4a;color-scheme:dark}}
+:root[data-theme="dark"]{--panel:#2d2d2d;--panel-t:#eee;--win:#262626;--win-t:#e8e8e8;--title:#3a3a3a;--line:#4a4a4a;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font:14px/1.5 "Noto Sans",system-ui,sans-serif;background:#000;color:var(--win-t)}
+.mono{font-family:"Noto Sans Mono",ui-monospace,monospace}
+.screen{position:fixed;inset:0;display:none}.screen.on{display:block}
+#boot{color:#ccc;padding:14px;font-size:13px;white-space:pre-wrap}
+#boot .ok{color:#3c3}
+#login{background:radial-gradient(circle at 50% 40%,#8b3a52,#3b1420 70%);display:none;align-items:center;justify-content:center}
+#login.on{display:flex}
+.greeter{background:var(--win);border-radius:6px;padding:28px;width:min(320px,90vw);text-align:center;box-shadow:0 10px 40px #0008}
+.greeter .avatar{width:72px;height:72px;border-radius:50%;background:var(--sel);color:#fff;font-size:30px;display:grid;place-items:center;margin:0 auto 10px}
+.greeter input{width:100%;padding:8px;margin:6px 0;border:1px solid var(--line);border-radius:3px;background:var(--win);color:var(--win-t);font:inherit}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--sel);color:#fff;border:0;border-radius:3px;padding:8px 16px;width:100%;margin-top:6px}
+.hint{font-size:12px;opacity:.7;margin-top:10px}
+#err{color:#d33;font-size:12px;min-height:18px}
+#desk{background:var(--wall) radial-gradient(ellipse at 70% 80%,#a24b63 0,transparent 60%)}
+#panel{position:absolute;top:0;left:0;right:0;height:36px;background:var(--panel);color:var(--panel-t);display:flex;align-items:center;gap:4px;padding:0 6px;border-bottom:1px solid var(--line);z-index:9000}
+#panel button{background:none;border:0;color:inherit;padding:4px 8px;border-radius:3px;font-size:16px}
+#panel button:hover,#panel button:focus-visible{background:#0002;outline:none}
+#tasks{flex:1;display:flex;gap:4px;overflow:hidden}
+#tasks button{font-size:12px;background:#0001;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tasks button.act{background:#0003}
+#clock{font-size:13px;padding:0 8px}
+#menu{position:absolute;top:36px;left:4px;background:var(--panel);color:var(--panel-t);border:1px solid var(--line);min-width:200px;display:none;z-index:9001;box-shadow:2px 4px 12px #0005}
+#menu.on{display:block}
+#menu button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:7px 14px}
+#menu button:hover{background:var(--sel);color:#fff}
+#menu hr{border:0;border-top:1px solid var(--line);margin:3px 0}
+#icons{position:absolute;top:48px;left:10px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,88px);gap:6px;height:calc(100% - 60px)}
+.icon{width:84px;background:none;border:1px solid transparent;color:#fff;text-align:center;padding:4px;border-radius:3px;text-shadow:0 1px 2px #000}
+.icon span{display:block;font-size:34px;line-height:1.2}
+.icon:hover,.icon:focus-visible{background:#fff3;border-color:#fff5;outline:none}
+.win{position:absolute;background:var(--win);color:var(--win-t);border:1px solid var(--line);box-shadow:0 6px 24px #0006;display:flex;flex-direction:column;min-width:260px;max-width:100vw;border-radius:4px 4px 0 0}
+.win.max{left:0!important;top:36px!important;width:100%!important;height:calc(100% - 36px)!important}
+.bar{background:var(--title);display:flex;align-items:center;padding:3px 4px 3px 10px;cursor:move;user-select:none;touch-action:none;font-size:13px}
+.bar b{flex:1;font-weight:600}
+.bar button{width:26px;height:22px;border:0;background:none;color:inherit;border-radius:3px}
+.bar button:hover{background:#0002}.bar .x:hover{background:#d33;color:#fff}
+.body{flex:1;overflow:auto;padding:14px}
+.body h2{margin:0 0 6px;font-size:20px}
+.fm{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+.fm .icon{color:var(--win-t);text-shadow:none}
+.fm .icon:hover{background:#4a90d933;border-color:var(--sel)}
+.path{padding:6px 10px;border-bottom:1px solid var(--line);font-size:12px}
+.term{background:#000;color:#ddd;font-size:13px;padding:8px;height:100%;overflow:auto}
+.term input{background:none;border:0;color:#ddd;font:inherit;outline:none;width:60%}
+.term .p{color:#5c5;font-weight:600}.term .d{color:#69f}
+pre{white-space:pre-wrap;margin:0;font-size:13px}
+a{color:var(--sel)}
+@media (max-width:600px){#icons{grid-auto-flow:row;grid-template-columns:repeat(3,84px);grid-template-rows:none;height:auto}}
+@media (prefers-reduced-motion:no-preference){.win{animation:pop .12s ease-out}@keyframes pop{from{transform:scale(.96);opacity:0}}}
+</style>
 </head>
 <body>
-    
-    <div class="preloader">
-        <div class="loader-content">
-            <div class="scanner"></div>
-            <div class="loading-text">INITIALIZING SYSTEMS...</div>
-            <div class="progress-bar"><div class="progress"></div></div>
-        </div>
-    </div>
+<div id="boot" class="screen on mono"></div>
 
-    <div class="cursor"></div>
-    <div class="cursor2"></div>
+<div id="login" class="screen">
+  <div class="greeter">
+    <div class="avatar">A</div>
+    <div style="font-weight:600">raspberrypi login</div>
+    <input id="user" value="guest" aria-label="Username">
+    <input id="pass" type="password" placeholder="Password" aria-label="Password">
+    <div id="err"></div>
+    <button class="btn" id="go">Log in</button>
+    <div class="hint">User: guest · Password: raspberry</div>
+  </div>
+</div>
 
-    <canvas id="circuit-canvas"></canvas>
-    <div class="grid-overlay"></div>
+<div id="desk" class="screen">
+  <div id="panel">
+    <button id="mbtn" aria-label="Applications menu">🍓</button>
+    <button data-open="files" aria-label="File manager">📁</button>
+    <button data-open="term" aria-label="Terminal">🖥️</button>
+    <div id="tasks"></div>
+    <button id="theme" aria-label="Toggle theme">◐</button>
+    <span id="clock"></span>
+  </div>
+  <div id="menu">
+    <button data-open="about">👤 About me</button>
+    <button data-open="files">📁 File manager</button>
+    <button data-open="term">🖥️ Terminal</button>
+    <button data-open="contact">✉️ Contact</button>
+    <hr><button id="logout">↩ Log out</button>
+    <button id="shut">⏻ Shutdown</button>
+  </div>
+  <div id="icons"></div>
+</div>
 
-    <div class="scroll-up-btn">
-        <i class="fas fa-arrow-up"></i>
-    </div>
+<script>
+const ME={name:"Alex Doe",role:"Full-stack developer & maker",email:"alex@example.com",gh:"https://github.com/alexdoe"};
+const FS={
+ "About":{"about.txt":`Hi, I'm ${ME.name}.\n${ME.role}.\n\nI build web apps, tinker with single-board computers and like small, fast tools. Based in Kathmandu, open to remote work.`},
+ "Projects":{
+  "weather-station.md":"# Weather Station\nPi-powered sensor hub logging temperature and humidity to a live dashboard.\nStack: Python, Flask, Chart.js",
+  "task-flow.md":"# TaskFlow\nA kanban app with real-time sync for small teams.\nStack: React, Node.js, PostgreSQL",
+  "retro-arcade.md":"# Retro Arcade\nBrowser games written in vanilla JS with a CRT shader.\nStack: JavaScript, Canvas, WebGL"},
+ "Skills":{"skills.txt":"Languages: JavaScript, Python, C, SQL\nWeb: HTML, CSS, React, Node.js\nTools: Linux, Git, Docker\nHardware: Raspberry Pi, Arduino, GPIO"},
+ "Documents":{"resume.txt":`${ME.name} — Resume\n\n2023–now  Developer, Freelance\n2021–2023 Junior Dev, Studio X\n\nEducation: BSc Computer Science`}
+};
+const $=s=>document.querySelector(s);
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('#'+id).classList.add('on')};
 
-    <nav class="navbar">
-        <div class="max-width">
-            <div class="logo"><a href="#" class="glitch" data-text="SP_LABS">SP_LABS<span>.</span></a></div>
-            <ul class="menu">
-                <li><a href="#home" class="menu-btn" data-text="HOME">Home</a></li>
-                <li><a href="#about" class="menu-btn" data-text="ABOUT">About</a></li>
-                <li><a href="#services" class="menu-btn" data-text="SERVICES">Services</a></li>
-                <li><a href="#skills" class="menu-btn" data-text="SKILLS">Skills</a></li>
-                <li><a href="#contact" class="menu-btn" data-text="CONTACT">Contact</a></li>
-            </ul>
-            <div class="menu-btn">
-                <i class="fas fa-bars"></i>
-            </div>
-        </div>
-    </nav>
+// Boot
+const LOG=["Booting PiOS kernel 6.6.20-v8+","Mounting root filesystem","Starting Network Manager","Starting Bluetooth service","Loading portfolio data","Starting Light Display Manager"];
+function boot(){show('boot');const b=$('#boot');b.innerHTML='';let i=0;
+ const t=setInterval(()=>{if(i<LOG.length){b.innerHTML+=`[ <span class="ok">OK</span> ] ${LOG[i++]}\n`}else{clearInterval(t);setTimeout(()=>{show('login');$('#pass').value='';$('#pass').focus()},400)}},260)}
+boot();
 
-    <section class="home" id="home">
-        <div class="max-width">
-            <div class="home-content">
-                <div class="text-1">System Online. User:</div>
-                <div class="text-2 glitch" data-text="Saiman Pokhrel">Saiman Pokhrel</div>
-                <div class="text-3">Class: <span class="typing"></span></div>
-                <div class="buttons">
-                    <a href="#contact" class="btn-neon">Hire Me <div class="btn-bg"></div></a>
-                    <a href="#about" class="btn-glass">Download CV</a>
-                </div>
-            </div>
-            
-            <div class="holo-cube">
-                <div class="face front">IoT</div>
-                <div class="face back">PCB</div>
-                <div class="face right">CODE</div>
-                <div class="face left">DEV</div>
-                <div class="face top"></div>
-                <div class="face bottom"></div>
-            </div>
-        </div>
-    </section>
+// Login
+function login(){if($('#pass').value==='raspberry'||$('#pass').value===''&&false){$('#err').textContent='';show('desk');open('about')}else{$('#err').textContent='Wrong password. Try "raspberry".'}}
+$('#go').onclick=login;$('#pass').onkeydown=e=>e.key==='Enter'&&login();
 
-    <section class="about" id="about">
-        <div class="max-width">
-            <h2 class="title">About Me</h2>
-            <div class="about-content">
-                <div class="column left">
-                    <div class="cyber-card" data-tilt>
-                        <div class="card-inner">
-                            <img src="saiman.jpg" alt="Saiman Pokhrel">
-                            <div class="scan-line"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="column right">
-                    <div class="text">I'm Saiman and I'm a <span class="typing-2"></span></div>
-                    <p>My core processing unit is dedicated to <strong>IoT, Robotics, and Embedded Systems</strong>. I engineer solutions that bridge the gap between hardware and software. From designing complex PCBs in EasyEDA to writing firmware in C/C++, I build off-grid communication networks and disaster management systems.</p>
-                    
-                    <div class="stats-grid">
-                        <div class="stat-box">
-                            <i class="fas fa-project-diagram"></i>
-                            <span>20+ Projects</span>
-                        </div>
-                        <div class="stat-box">
-                            <i class="fas fa-microchip"></i>
-                            <span>PCB Expert</span>
-                        </div>
-                        <div class="stat-box">
-                            <i class="fas fa-code"></i>
-                            <span>Full Stack</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+// Clock
+setInterval(()=>$('#clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),1000);
 
-    <section class="services" id="services">
-        <div class="max-width">
-            <h2 class="title">Protocols</h2>
-            <div class="serv-content">
-                <div class="card" data-tilt data-tilt-glare data-tilt-max-glare="0.8">
-                    <div class="box">
-                        <div class="icon-box"><i class="fas fa-network-wired"></i></div>
-                        <div class="text">IoT Architecture</div>
-                        <p>End-to-end IoT solutions using LoRa, ESP32, and cloud integration for real-time monitoring.</p>
-                    </div>
-                </div>
-                <div class="card" data-tilt data-tilt-glare data-tilt-max-glare="0.8">
-                    <div class="box">
-                        <div class="icon-box"><i class="fas fa-microchip"></i></div>
-                        <div class="text">PCB Design</div>
-                        <p>Professional schematics and board layout optimization using EasyEDA and KiCad.</p>
-                    </div>
-                </div>
-                <div class="card" data-tilt data-tilt-glare data-tilt-max-glare="0.8">
-                    <div class="box">
-                        <div class="icon-box"><i class="fas fa-robot"></i></div>
-                        <div class="text">Robotics</div>
-                        <p>Autonomous bot development, sensor fusion, and motor control algorithms.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+// Desktop icons
+const DESK=[["about","👤","About me"],["files","📁","Home"],["projects","🗂️","Projects"],["resume","📄","resume.txt"],["term","🖥️","Terminal"],["contact","✉️","Contact"],["trash","🗑️","Wastebasket"]];
+$('#icons').innerHTML=DESK.map(([k,i,l])=>`<button class="icon" data-open="${k}"><span>${i}</span>${l}</button>`).join('');
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){open(o.dataset.open);$('#menu').classList.remove('on')}
+ if(!e.target.closest('#menu,#mbtn'))$('#menu').classList.remove('on')});
+$('#mbtn').onclick=()=>$('#menu').classList.toggle('on');
+$('#logout').onclick=()=>{closeAll();show('login')};
+$('#shut').onclick=()=>{closeAll();show('boot');$('#boot').innerHTML='System halted. Click to power on.';$('#boot').onclick=()=>{$('#boot').onclick=null;boot()}};
+$('#theme').onclick=()=>{const r=document.documentElement,d=matchMedia('(prefers-color-scheme:dark)').matches;const cur=r.dataset.theme||(d?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark'};
 
-    <section class="skills" id="skills">
-        <div class="max-width">
-            <h2 class="title">Capabilities</h2>
-            <div class="skills-content">
-                <div class="column left">
-                    <div class="text">Technical Stack</div>
-                    <p>My expertise is rooted in low-level programming and hardware interfacing, extended by high-level software development.</p>
-                    <a href="#" class="btn-neon">Read More</a>
-                </div>
-                <div class="column right">
-                    <div class="skill-bar-container">
-                        <div class="skill-item">
-                            <div class="info">
-                                <span>C / C++ / Embedded</span>
-                                <span>95%</span>
-                            </div>
-                            <div class="bar-tube"><div class="fill" style="width: 95%"></div></div>
-                        </div>
-                        <div class="skill-item">
-                            <div class="info">
-                                <span>Python & AI</span>
-                                <span>80%</span>
-                            </div>
-                            <div class="bar-tube"><div class="fill" style="width: 80%"></div></div>
-                        </div>
-                        <div class="skill-item">
-                            <div class="info">
-                                <span>PCB Design</span>
-                                <span>90%</span>
-                            </div>
-                            <div class="bar-tube"><div class="fill" style="width: 90%"></div></div>
-                        </div>
-                        <div class="skill-item">
-                            <div class="info">
-                                <span>Web (HTML/CSS/JS)</span>
-                                <span>75%</span>
-                            </div>
-                            <div class="bar-tube"><div class="fill" style="width: 75%"></div></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="contact" id="contact">
-        <div class="max-width">
-            <h2 class="title">Establish Uplink</h2>
-            <div class="contact-content">
-                <div class="column left">
-                    <div class="text">Contact Info</div>
-                    <p>Ready to collaborate on next-gen tech? Send a signal.</p>
-                    <div class="icons">
-                        <div class="row">
-                            <i class="fas fa-user"></i>
-                            <div class="info">
-                                <div class="head">Name</div>
-                                <div class="sub-title">Saiman Pokhrel</div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <i class="fas fa-map-marker-alt"></i>
-                            <div class="info">
-                                <div class="head">Base</div>
-                                <div class="sub-title">Chitwan, Nepal</div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <i class="fas fa-envelope"></i>
-                            <div class="info">
-                                <div class="head">Email</div>
-                                <div class="sub-title">Saimanpokhrel70@gmail.com</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="column right">
-                    <div class="text">Message Me</div>
-                    <form action="#">
-                        <div class="fields">
-                            <div class="field name">
-                                <input type="text" placeholder="Name" required>
-                                <span class="focus-border"></span>
-                            </div>
-                            <div class="field email">
-                                <input type="email" placeholder="Email" required>
-                                <span class="focus-border"></span>
-                            </div>
-                        </div>
-                        <div class="field">
-                            <input type="text" placeholder="Subject" required>
-                            <span class="focus-border"></span>
-                        </div>
-                        <div class="field textarea">
-                            <textarea cols="30" rows="10" placeholder="Message.." required></textarea>
-                            <span class="focus-border"></span>
-                        </div>
-                        <div class="button-area">
-                            <button type="submit" class="btn-neon">Transmit <i class="fas fa-paper-plane"></i></button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <footer>
-        <span>Created By <a href="https://saimanpokhrel.com.np">Saiman Pokhrel</a> | <span class="far fa-copyright"></span> 2024 | System Secure</span>
-    </footer>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
-    <script src="script.js"></script>
+// Windows
+let z=10,n=0;const wins={};
+function closeAll(){Object.keys(wins).forEach(k=>kill(k))}
+function kill(k){wins[k].el.remove();wins[k].tb.remove();delete wins[k]}
+function focus(k){wins[k].el.style.zIndex=++z;wins[k].el.style.display='flex';document.querySelectorAll('#tasks button').forEach(b=>b.classList.remove('act'));wins[k].tb.classList.add('act')}
+function win(k,title,html,w=460,h=320){
+ if(wins[k]){focus(k);return wins[k].el}
+ const el=document.createElement('div');el.className='win';
+ const W=Math.min(w,innerWidth-10),H=Math.min(h,innerHeight-50);
+ el.style.cssText=`width:${W}px;height:${H}px;left:${Math.max(5,Math.min(120+n*28,innerWidth-W-5))}px;top:${60+(n++%6)*28}px`;
+ el.innerHTML=`<div class="bar"><b>${title}</b><button aria-label="Minimise">–</button><button aria-label="Maximise">□</button><button class="x" aria-label="Close">✕</button></div><div class="body">${html}</div>`;
+ $('#desk').appendChild(el);
+ const tb=document.createElement('button');tb.textContent=title;$('#tasks').appendChild(tb);
+ wins[k]={el,tb};
+ const [mi,ma,cl]=el.querySelectorAll('.bar button');
+ mi.onclick=()=>{el.style.display='none';tb.classList.remove('act')};
+ ma.onclick=()=>el.classList.toggle('max');cl.onclick=()=>kill(k);
+ tb.onclick=()=>el.style.display==='none'||!tb.classList.contains('act')?focus(k):mi.onclick();
+ el.addEventListener('pointerdown',()=>focus(k));
+ const bar=el.querySelector('.bar');
+ bar.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON'||el.classList.contains('max'))return;
+  const sx=e.clientX-el.offsetLeft,sy=e.clientY-el.offsetTop;bar.setPointerCapture(e.pointerId);
+  bar.onpointermove=m=>{el.style.left=Math.max(-W+60,Math.min(innerWidth-60,m.clientX-sx))+'px';el.style.top=Math.max(36,Math.min(innerHeight-30,m.clientY-sy))+'px'};
+  bar.onpointerup=()=>bar.onpointermove=null});
+ bar.ondblclick=()=>el.classList.toggle('max');
+ focus(k);return el}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function file(dir,f){win('f:'+dir+f,f+' — Text Editor',`<pre class="mono">${esc(FS[dir][f])}</pre>`,440,300)}
+function files(dir){
+ const el=win('files','File Manager','',520,340),b=el.querySelector('.body');b.style.padding=0;
+ const items=dir?Object.keys(FS[dir]).map(f=>`<button class="icon" data-f="${f}"><span>📄</span>${f}</button>`):Object.keys(FS).map(d=>`<button class="icon" data-d="${d}"><span>📁</span>${d}</button>`);
+ b.innerHTML=`<div class="path mono">${dir?`<a href="#" data-up>/home/guest</a>/${dir}`:'/home/guest'}</div><div class="fm">${items.join('')}</div>`;
+ b.onclick=e=>{const t=e.target.closest('[data-d],[data-f],[data-up]');if(!t)return;e.preventDefault();
+  t.dataset.d?files(t.dataset.d):t.dataset.f?file(dir,t.dataset.f):files()}}
+function open(k){
+ if(k==='files')return files();
+ if(k==='projects')return files('Projects');
+ if(k==='resume')return file('Documents','resume.txt');
+ if(k==='about')return win('about','About me',`<h2>${ME.name}</h2><p>${ME.role}. I build things for the web and for tiny computers.</p><p>Open <b>Projects</b> to see my work, or try the <b>Terminal</b> and type <span class="mono">help</span>.</p>`,420,260);
+ if(k==='contact')return win('contact','Contact',`<h2>Get in touch</h2><p>Email: <a href="mailto:${ME.email}">${ME.email}</a></p><p>GitHub: <a href="${ME.gh}" target="_blank" rel="noopener">${ME.gh.replace('https://','')}</a></p>`,380,220);
+ if(k==='trash')return win('trash','Wastebasket','<p>The wastebasket is empty.</p>',320,160);
+ if(k==='term')return term()}
+function term(){
+ const el=win('term','Terminal','',540,320),b=el.querySelector('.body');b.style.padding=0;
+ b.innerHTML='<div class="term mono"><div class="out">Type <b>help</b> for commands.\n</div><span class="p">guest@raspberrypi</span>:<span class="d">~</span>$ <input aria-label="Command" autocomplete="off"></div>';
+ const out=b.querySelector('.out'),inp=b.querySelector('input'),t=b.querySelector('.term');out.style.whiteSpace='pre-wrap';
+ t.onclick=()=>inp.focus();setTimeout(()=>inp.focus(),50);
+ inp.onkeydown=e=>{if(e.key!=='Enter')return;const [c,...a]=inp.value.trim().split(/\s+/),arg=a.join(' ');let r='';
+  const all=Object.entries(FS).flatMap(([d,fs])=>Object.keys(fs).map(f=>[d,f]));
+  switch(c){case'help':r='help, whoami, ls, cat <file>, open <app>, date, neofetch, clear, exit';break;
+   case'whoami':r=`${ME.name} — ${ME.role}`;break;
+   case'ls':r=arg&&FS[arg]?Object.keys(FS[arg]).join('  '):Object.keys(FS).join('/  ')+'/';break;
+   case'cat':{const m=all.find(([,f])=>f===arg);r=m?FS[m[0]][m[1]]:`cat: ${arg||'?'}: No such file`;break}
+   case'open':['about','files','projects','contact','resume'].includes(arg)?(open(arg),r='Opening '+arg):r='Apps: about, files, projects, contact, resume';break;
+   case'date':r=new Date().toString();break;
+   case'neofetch':r=`guest@raspberrypi\nOS: PiOS (portfolio edition)\nUser: ${ME.name}\nShell: bash-lite\nProjects: ${Object.keys(FS.Projects).length}`;break;
+   case'clear':out.textContent='';inp.value='';return;
+   case'exit':kill('term');return;
+   case undefined:case'':break;
+   default:r=`bash: ${c}: command not found`}
+  out.textContent+=`guest@raspberrypi:~$ ${inp.value}\n${r?r+'\n':''}`;inp.value='';t.scrollTop=t.scrollHeight}}
+</script>
 </body>
 </html>
