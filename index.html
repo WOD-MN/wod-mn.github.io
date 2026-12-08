@@ -60,6 +60,19 @@ button{font:inherit;cursor:pointer}
 .term input{background:none;border:0;color:#ddd;font:inherit;outline:none;width:60%}
 .term .p{color:#5c5;font-weight:600}.term .d{color:#69f}
 pre{white-space:pre-wrap;margin:0;font-size:13px}
+#tray{font-size:12px;display:flex;gap:8px;align-items:center;padding:0 4px}
+#cpu{display:inline-block;width:56px}
+#ctx{position:absolute;background:var(--panel);color:var(--panel-t);border:1px solid var(--line);min-width:190px;display:none;z-index:9002;box-shadow:2px 4px 12px #0005}
+#ctx.on{display:block}
+#ctx button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:7px 14px}
+#ctx button:hover{background:var(--sel);color:#fff}
+#toast{position:absolute;right:12px;top:48px;background:var(--panel);color:var(--panel-t);border:1px solid var(--line);border-left:4px solid var(--sel);padding:10px 14px;max-width:300px;z-index:9003;box-shadow:0 4px 14px #0005;display:none}
+#toast.on{display:block}
+.rz{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,var(--line) 55%)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-bottom:10px}
+.sc{border:1px solid var(--line);border-radius:3px;padding:8px}
+.sc small{display:block;opacity:.7}.sc b{font-size:20px}
+.body canvas{width:100%;border:1px solid var(--line);border-radius:3px}
 a{color:var(--sel)}
 @media (max-width:600px){#icons{grid-auto-flow:row;grid-template-columns:repeat(3,84px);grid-template-rows:none;height:auto}}
 @media (prefers-reduced-motion:no-preference){.win{animation:pop .12s ease-out}@keyframes pop{from{transform:scale(.96);opacity:0}}}
@@ -85,6 +98,7 @@ a{color:var(--sel)}
     <button data-open="files" aria-label="File manager">📁</button>
     <button data-open="term" aria-label="Terminal">🖥️</button>
     <div id="tasks"></div>
+    <span id="tray" class="mono"><span title="Wi-Fi connected">📶</span><span id="cpu">CPU 0%</span></span>
     <button id="theme" aria-label="Toggle theme">◐</button>
     <span id="clock"></span>
   </div>
@@ -92,11 +106,20 @@ a{color:var(--sel)}
     <button data-open="about">👤 About me</button>
     <button data-open="files">📁 File manager</button>
     <button data-open="term">🖥️ Terminal</button>
+    <button data-open="sensors">📡 Sensor monitor</button>
     <button data-open="contact">✉️ Contact</button>
     <hr><button id="logout">↩ Log out</button>
     <button id="shut">⏻ Shutdown</button>
   </div>
   <div id="icons"></div>
+  <div id="ctx">
+    <button data-open="term">🖥️ Open terminal here</button>
+    <button data-open="sensors">📡 Sensor monitor</button>
+    <button data-open="files">📁 Open home folder</button>
+    <button id="wall">🖼️ Change wallpaper</button>
+    <button data-open="about">ℹ️ About this computer</button>
+  </div>
+  <div id="toast" role="status"></div>
 </div>
 
 <script>
@@ -128,14 +151,24 @@ function boot(){show('boot');const b=$('#boot');b.innerHTML='';let i=0;
 boot();
 
 // Login
-function login(){$('#go').textContent='Logging in…';setTimeout(()=>{$('#go').textContent='Log in';show('desk');open('about')},500)}
+function login(){$('#go').textContent='Logging in…';setTimeout(()=>{$('#go').textContent='Log in';show('desk');open('about');toast('Welcome, Saiman. Right-click the desktop for more options.')},500)}
 $('#go').onclick=login;document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#login').classList.contains('on')){e.preventDefault();login()}});
 
 // Clock
 setInterval(()=>$('#clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),1000);
 
+// Tray, toast, context menu, wallpaper
+const CMDS=['help','whoami','ls','cat','open','date','neofetch','sensors','uptime','history','sudo','clear','exit'];
+const T0=Date.now();
+setInterval(()=>$('#cpu').textContent='CPU '+(8+Math.round(Math.random()*30))+'%',1500);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3500)}
+const WALLS=['radial-gradient(ellipse at 70% 80%,#a24b63 0,transparent 60%),#5a2a3a','linear-gradient(160deg,#1e3c52,#0f6e6e)','radial-gradient(circle at 30% 30%,#3d5a3a,#1a2a18)','linear-gradient(135deg,#2b2b40,#6a3d6e)'];let wi=0;
+$('#wall').onclick=()=>{wi=(wi+1)%WALLS.length;$('#desk').style.background=WALLS[wi];$('#ctx').classList.remove('on')};
+$('#desk').addEventListener('contextmenu',e=>{if(e.target.closest('.win,#panel,#menu'))return;e.preventDefault();const c=$('#ctx');c.style.left=Math.min(e.clientX,innerWidth-200)+'px';c.style.top=Math.min(e.clientY,innerHeight-200)+'px';c.classList.add('on')});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ctx'))$('#ctx').classList.remove('on')});
+
 // Desktop icons
-const DESK=[["about","👤","About me"],["files","📁","Home"],["projects","🗂️","Projects"],["ventures","🏢","Ventures"],["resume","📄","vision.txt"],["term","🖥️","Terminal"],["contact","✉️","Contact"],["trash","🗑️","Wastebasket"]];
+const DESK=[["about","👤","About me"],["files","📁","Home"],["projects","🗂️","Projects"],["ventures","🏢","Ventures"],["resume","📄","vision.txt"],["term","🖥️","Terminal"],["sensors","📡","Sensor monitor"],["contact","✉️","Contact"],["trash","🗑️","Wastebasket"]];
 $('#icons').innerHTML=DESK.map(([k,i,l])=>`<button class="icon" data-open="${k}"><span>${i}</span>${l}</button>`).join('');
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){open(o.dataset.open);$('#menu').classList.remove('on')}
  if(!e.target.closest('#menu,#mbtn'))$('#menu').classList.remove('on')});
@@ -169,6 +202,9 @@ function win(k,title,html,w=460,h=320){
   bar.onpointermove=m=>{el.style.left=Math.max(-W+60,Math.min(innerWidth-60,m.clientX-sx))+'px';el.style.top=Math.max(36,Math.min(innerHeight-30,m.clientY-sy))+'px'};
   bar.onpointerup=()=>bar.onpointermove=null});
  bar.ondblclick=()=>el.classList.toggle('max');
+ const rz=document.createElement('div');rz.className='rz';el.appendChild(rz);
+ rz.addEventListener('pointerdown',e=>{e.stopPropagation();rz.setPointerCapture(e.pointerId);const sw=el.offsetWidth,sh=el.offsetHeight,sx=e.clientX,sy=e.clientY;
+  rz.onpointermove=m=>{el.style.width=Math.max(260,sw+m.clientX-sx)+'px';el.style.height=Math.max(150,sh+m.clientY-sy)+'px'};rz.onpointerup=()=>rz.onpointermove=null});
  focus(k);return el}
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function file(dir,f){win('f:'+dir+f,f+' — Text Editor',`<pre class="mono">${esc(FS[dir][f])}</pre>`,440,300)}
@@ -186,15 +222,36 @@ function open(k){
  if(k==='about')return win('about','About me',`<h2>${ME.name}</h2><p><b>${ME.role}</b></p><p>Nepal-based entrepreneur and computer engineer building practical solutions at the intersection of engineering, innovation, and entrepreneurship.</p><p>Runs <b>Harihar Motors</b> (authorized Honda two-wheeler dealership, Tandi, Chitwan) and <b>INFINITI TECH LABS PVT. LTD.</b></p><p>Explore the <b>Home</b> folder for projects, interests and community work, or open the <b>Terminal</b> and type <span class="mono">help</span>.</p>`,460,340);
  if(k==='contact')return win('contact','Contact',`<h2>Get in touch</h2><p>${ME.name}<br>Tandi, Chitwan, Nepal</p><p>Harihar Motors · INFINITI TECH LABS PVT. LTD.</p>`,380,220);
  if(k==='trash')return win('trash','Wastebasket','<p>The wastebasket is empty.</p>',320,160);
- if(k==='term')return term()}
+ if(k==='term')return term();
+ if(k==='sensors')return sensors()}
+function sensors(){
+ if(wins.sensors){focus('sensors');return}
+ const el=win('sensors','Sensor Monitor — LoRa node 01','',500,360),b=el.querySelector('.body');
+ const S=[['Temperature','t','°C',24,.4],['Humidity','h','%',62,1.2],['Air quality','a',' AQI',48,3],['LoRa RSSI','r',' dBm',-92,2]];
+ b.innerHTML=`<div class="sg">${S.map(s=>`<div class="sc"><small>${s[0]}</small><b id="sv-${s[1]}">–</b></div>`).join('')}</div><canvas height="110" aria-label="Temperature over time"></canvas><div class="hint mono" id="slog">Waiting for packets…</div>`;
+ const v=S.map(s=>s[3]),hist=[],cv=b.querySelector('canvas');
+ const tick=()=>{if(!wins.sensors){clearInterval(iv);return}
+  S.forEach((s,i)=>{v[i]+=(Math.random()-.5)*s[4];b.querySelector('#sv-'+s[1]).textContent=v[i].toFixed(1)+s[2]});
+  hist.push(v[0]);if(hist.length>60)hist.shift();
+  cv.width=cv.clientWidth;const c=cv.getContext('2d'),mn=Math.min(...hist)-.5,mx=Math.max(...hist)+.5;
+  c.strokeStyle='#4a90d9';c.lineWidth=2;c.beginPath();hist.forEach((y,x)=>{const px=x*(cv.width/59),py=110-(y-mn)/(mx-mn)*100-5;x?c.lineTo(px,py):c.moveTo(px,py)});c.stroke();
+  b.querySelector('#slog').textContent=`${new Date().toLocaleTimeString()}  packet received · SF7 · 868 MHz`};
+ const iv=setInterval(tick,1000);tick()}
 function term(){
  const el=win('term','Terminal','',540,320),b=el.querySelector('.body');b.style.padding=0;
- b.innerHTML='<div class="term mono"><div class="out">Type <b>help</b> for commands.\n</div><span class="p">guest@raspberrypi</span>:<span class="d">~</span>$ <input aria-label="Command" autocomplete="off"></div>';
+ b.innerHTML='<div class="term mono"><div class="out">Type <b>help</b> for commands.\n</div><span class="p">saiman@raspberrypi</span>:<span class="d">~</span>$ <input aria-label="Command" autocomplete="off"></div>';
  const out=b.querySelector('.out'),inp=b.querySelector('input'),t=b.querySelector('.term');out.style.whiteSpace='pre-wrap';
- t.onclick=()=>inp.focus();setTimeout(()=>inp.focus(),50);
- inp.onkeydown=e=>{if(e.key!=='Enter')return;const [c,...a]=inp.value.trim().split(/\s+/),arg=a.join(' ');let r='';
+ const hist=[];let hi=0;t.onclick=()=>inp.focus();setTimeout(()=>inp.focus(),50);
+ inp.onkeydown=e=>{
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();hi=Math.max(0,Math.min(hist.length,hi+(e.key==='ArrowUp'?-1:1)));inp.value=hist[hi]||'';return}
+  if(e.key==='Tab'){e.preventDefault();const w=inp.value.split(' '),last=w.pop(),pool=[...CMDS,...Object.keys(FS),...Object.values(FS).flatMap(Object.keys),'about','files','projects','ventures','contact','resume'],m=[...new Set(pool.filter(x=>x.startsWith(last)))];if(m.length===1){w.push(m[0]);inp.value=w.join(' ')}else if(m.length)out.textContent+=m.join('  ')+'\n';return}
+  if(e.key!=='Enter')return;if(inp.value.trim()){hist.push(inp.value);hi=hist.length}const [c,...a]=inp.value.trim().split(/\s+/),arg=a.join(' ');let r='';
   const all=Object.entries(FS).flatMap(([d,fs])=>Object.keys(fs).map(f=>[d,f]));
-  switch(c){case'help':r='help, whoami, ls, cat <file>, open <app>, date, neofetch, clear, exit';break;
+  switch(c){case'help':r='help, whoami, ls [dir], cat <file>, open <app>, sensors, neofetch, uptime, history, date, clear, exit\nTip: Tab completes, ↑/↓ browse history';break;
+   case'sensors':open('sensors');r='Opening sensor monitor…';break;
+   case'uptime':r='up '+Math.floor((Date.now()-T0)/60000)+' min, 1 user';break;
+   case'history':r=hist.map((h,i)=>(i+1)+'  '+h).join('\n');break;
+   case'sudo':r='saiman is not in the sudoers file. This incident will be reported.';break;
    case'whoami':r=`${ME.name} — ${ME.role}`;break;
    case'ls':r=arg&&FS[arg]?Object.keys(FS[arg]).join('  '):Object.keys(FS).join('/  ')+'/';break;
    case'cat':{const m=all.find(([,f])=>f===arg);r=m?FS[m[0]][m[1]]:`cat: ${arg||'?'}: No such file`;break}
@@ -205,7 +262,7 @@ function term(){
    case'exit':kill('term');return;
    case undefined:case'':break;
    default:r=`bash: ${c}: command not found`}
-  out.textContent+=`guest@raspberrypi:~$ ${inp.value}\n${r?r+'\n':''}`;inp.value='';t.scrollTop=t.scrollHeight}}
+  out.textContent+=`saiman@raspberrypi:~$ ${inp.value}\n${r?r+'\n':''}`;inp.value='';t.scrollTop=t.scrollHeight}}
 </script>
 </body>
 </html>
