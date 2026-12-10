@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Saiman Pokhrel — PiOS Portfolio</title>
-<meta name="claude:search" content="A personal portfolio styled as a Raspberry Pi desktop operating system. Visitors boot up, log in, then open folders, text files, and a working terminal to read about the owner, projects, skills and contact details. Grey top panel, draggable windows, file manager and terminal emulator.">
+<meta name="claude:search" content="A personal portfolio styled as a Raspberry Pi desktop operating system. Visitors boot up, log in, then open folders, text files, a working terminal, a calculator, a notes app, a paint program and games like Snake and Tic-Tac-Toe. Grey top panel, draggable windows, file manager and terminal emulator.">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Noto+Sans+Mono&display=swap" rel="stylesheet">
 <style>
 :root{--panel:#ededed;--panel-t:#222;--win:#fafafa;--win-t:#1d1d1d;--title:#dcdcdc;--sel:#4a90d9;--line:#bdbdbd;--wall:#5a2a3a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -21,12 +21,9 @@ body{font:14px/1.5 "Noto Sans",system-ui,sans-serif;background:#000;color:var(--
 #login.on{display:flex}
 .greeter{background:var(--win);border-radius:6px;padding:28px;width:min(320px,90vw);text-align:center;box-shadow:0 10px 40px #0008}
 .greeter .avatar{width:72px;height:72px;border-radius:50%;background:var(--sel);color:#fff;font-size:30px;display:grid;place-items:center;margin:0 auto 10px}
-.greeter input{width:100%;padding:8px;margin:6px 0;border:1px solid var(--line);border-radius:3px;background:var(--win);color:var(--win-t);font:inherit}
 button{font:inherit;cursor:pointer}
 .btn{background:var(--sel);color:#fff;border:0;border-radius:3px;padding:8px 16px;width:100%;margin-top:6px}
 .hint{font-size:12px;opacity:.7;margin-top:10px}
-#err{color:#d33;font-size:12px;min-height:18px}
-.masked{-webkit-text-security:disc;text-security:disc}
 #desk{background:var(--wall) radial-gradient(ellipse at 70% 80%,#a24b63 0,transparent 60%)}
 #panel{position:absolute;top:0;left:0;right:0;height:36px;background:var(--panel);color:var(--panel-t);display:flex;align-items:center;gap:4px;padding:0 6px;border-bottom:1px solid var(--line);z-index:9000}
 #panel button{background:none;border:0;color:inherit;padding:4px 8px;border-radius:3px;font-size:16px}
@@ -35,37 +32,34 @@ button{font:inherit;cursor:pointer}
 #tasks button{font-size:12px;background:#0001;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tasks button.act{background:#0003}
 #clock{font-size:13px;padding:0 8px}
-#menu{position:absolute;top:36px;left:4px;background:var(--panel);color:var(--panel-t);border:1px solid var(--line);min-width:200px;display:none;z-index:9001;box-shadow:2px 4px 12px #0005}
-#menu.on{display:block}
-#menu button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:7px 14px}
-#menu button:hover{background:var(--sel);color:#fff}
+#menu,#ctx{position:absolute;background:var(--panel);color:var(--panel-t);border:1px solid var(--line);min-width:200px;display:none;z-index:9001;box-shadow:2px 4px 12px #0005;max-height:calc(100% - 40px);overflow:auto}
+#menu{top:36px;left:4px}#menu.on,#ctx.on{display:block}#ctx{z-index:9002}
+#menu button,#ctx button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:7px 14px}
+#menu button:hover,#ctx button:hover{background:var(--sel);color:#fff}
 #menu hr{border:0;border-top:1px solid var(--line);margin:3px 0}
+#menu small{display:block;padding:4px 14px 0;opacity:.6}
 #icons{position:absolute;top:48px;left:10px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,88px);gap:6px;height:calc(100% - 60px)}
 .icon{width:84px;background:none;border:1px solid transparent;color:#fff;text-align:center;padding:4px;border-radius:3px;text-shadow:0 1px 2px #000}
 .icon span{display:block;font-size:34px;line-height:1.2}
 .icon:hover,.icon:focus-visible{background:#fff3;border-color:#fff5;outline:none}
-.win{position:absolute;background:var(--win);color:var(--win-t);border:1px solid var(--line);box-shadow:0 6px 24px #0006;display:flex;flex-direction:column;min-width:260px;max-width:100vw;border-radius:4px 4px 0 0}
+.win{position:absolute;background:var(--win);color:var(--win-t);border:1px solid var(--line);box-shadow:0 6px 24px #0006;display:flex;flex-direction:column;min-width:240px;max-width:100vw;border-radius:4px 4px 0 0}
 .win.max{left:0!important;top:36px!important;width:100%!important;height:calc(100% - 36px)!important}
 .bar{background:var(--title);display:flex;align-items:center;padding:3px 4px 3px 10px;cursor:move;user-select:none;touch-action:none;font-size:13px}
 .bar b{flex:1;font-weight:600}
 .bar button{width:26px;height:22px;border:0;background:none;color:inherit;border-radius:3px}
 .bar button:hover{background:#0002}.bar .x:hover{background:#d33;color:#fff}
-.body{flex:1;overflow:auto;padding:14px}
+.body{flex:1;overflow:auto;padding:14px;min-height:0}
 .body h2{margin:0 0 6px;font-size:20px}
 .fm{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
 .fm .icon{color:var(--win-t);text-shadow:none}
 .fm .icon:hover{background:#4a90d933;border-color:var(--sel)}
-.path{padding:6px 10px;border-bottom:1px solid var(--line);font-size:12px}
+.path{padding:6px 10px;border-bottom:1px solid var(--line);font-size:12px;display:flex;gap:8px;align-items:center}
 .term{background:#000;color:#ddd;font-size:13px;padding:8px;height:100%;overflow:auto}
 .term input{background:none;border:0;color:#ddd;font:inherit;outline:none;width:60%}
 .term .p{color:#5c5;font-weight:600}.term .d{color:#69f}
 pre{white-space:pre-wrap;margin:0;font-size:13px}
 #tray{font-size:12px;display:flex;gap:8px;align-items:center;padding:0 4px}
 #cpu{display:inline-block;width:56px}
-#ctx{position:absolute;background:var(--panel);color:var(--panel-t);border:1px solid var(--line);min-width:190px;display:none;z-index:9002;box-shadow:2px 4px 12px #0005}
-#ctx.on{display:block}
-#ctx button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:7px 14px}
-#ctx button:hover{background:var(--sel);color:#fff}
 #toast{position:absolute;right:12px;top:48px;background:var(--panel);color:var(--panel-t);border:1px solid var(--line);border-left:4px solid var(--sel);padding:10px 14px;max-width:300px;z-index:9003;box-shadow:0 4px 14px #0005;display:none}
 #toast.on{display:block}
 .rz{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,var(--line) 55%)}
@@ -73,25 +67,31 @@ pre{white-space:pre-wrap;margin:0;font-size:13px}
 .sc{border:1px solid var(--line);border-radius:3px;padding:8px}
 .sc small{display:block;opacity:.7}.sc b{font-size:20px}
 .body canvas{width:100%;border:1px solid var(--line);border-radius:3px}
+.cd{width:100%;font-size:24px;text-align:right;padding:8px;border:1px solid var(--line);border-radius:3px;background:var(--win);color:var(--win-t);margin-bottom:8px}
+.cg,.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cg button,.tg button{padding:10px 0;border:1px solid var(--line);border-radius:3px;background:var(--title);color:var(--win-t);font-size:16px}
+.cg button:last-child{background:var(--sel);color:#fff}
+.tg{grid-template-columns:repeat(3,1fr);margin:8px 0}.tg button{height:64px;font-size:28px}
+.nt{width:100%;height:100%;border:0;resize:none;padding:12px;background:var(--win);color:var(--win-t);font-size:13px;outline:none;display:block}
+.gh{font-size:13px;margin-bottom:6px}
+.body .gc{width:280px;max-width:100%;border:0;outline:none;display:block;margin:auto;touch-action:none}
+.body .pc{display:block;height:calc(100% - 40px);touch-action:none;border:0;border-radius:0;background:#fff}
 a{color:var(--sel)}
-@media (max-width:600px){#icons{grid-auto-flow:row;grid-template-columns:repeat(3,84px);grid-template-rows:none;height:auto}}
+@media (max-width:600px){#icons{grid-auto-flow:row;grid-template-columns:repeat(4,84px);grid-template-rows:none;height:auto}}
 @media (prefers-reduced-motion:no-preference){.win{animation:pop .12s ease-out}@keyframes pop{from{transform:scale(.96);opacity:0}}}
 </style>
 </head>
 <body>
 <div id="boot" class="screen on mono"></div>
-
 <div id="login" class="screen">
   <div class="greeter">
     <div class="avatar">S</div>
     <div style="font-weight:600;font-size:18px">saiman</div>
     <div class="hint" style="margin:4px 0 12px">raspberrypi</div>
-    <div id="err"></div>
     <button class="btn" id="go">Log in</button>
     <div class="hint">Press Log in or Enter to start the session</div>
   </div>
 </div>
-
 <div id="desk" class="screen">
   <div id="panel">
     <button id="mbtn" aria-label="Applications menu">🍓</button>
@@ -103,61 +103,52 @@ a{color:var(--sel)}
     <span id="clock"></span>
   </div>
   <div id="menu">
+    <small>Portfolio</small>
     <button data-open="about">👤 About me</button>
     <button data-open="files">📁 File manager</button>
-    <button data-open="term">🖥️ Terminal</button>
-    <button data-open="sensors">📡 Sensor monitor</button>
     <button data-open="contact">✉️ Contact</button>
+    <small>Accessories</small>
+    <button data-open="term">🖥️ Terminal</button>
+    <button data-open="calc">🧮 Calculator</button>
+    <button data-open="notes">📝 Notes</button>
+    <button data-open="paint">🎨 Paint</button>
+    <button data-open="sensors">📡 Sensor monitor</button>
+    <small>Games</small>
+    <button data-open="snake">🐍 Snake</button>
+    <button data-open="ttt">⭕ Tic-Tac-Toe</button>
     <hr><button id="logout">↩ Log out</button>
     <button id="shut">⏻ Shutdown</button>
   </div>
   <div id="icons"></div>
   <div id="ctx">
     <button data-open="term">🖥️ Open terminal here</button>
-    <button data-open="sensors">📡 Sensor monitor</button>
+    <button data-open="notes">📝 New note</button>
     <button data-open="files">📁 Open home folder</button>
     <button id="wall">🖼️ Change wallpaper</button>
     <button data-open="about">ℹ️ About this computer</button>
   </div>
   <div id="toast" role="status"></div>
 </div>
-
 <script>
 const ME={name:"Saiman Pokhrel",role:"Entrepreneur | Computer Engineer | IoT & Emerging Technology Enthusiast"};
 const FS={
  "About":{"bio.txt":`${ME.name}\n${ME.role}\n\nSaiman Pokhrel is a Nepal-based entrepreneur, computer engineer, and technology enthusiast passionate about building practical solutions at the intersection of engineering, innovation, and entrepreneurship.\n\nHis work and interests span Internet of Things (IoT), embedded systems, artificial intelligence, robotics, cybersecurity, automotive technology, and environmental monitoring. He enjoys transforming ideas into real-world products through hardware prototyping, software development, connected systems, and applied research.`},
- "Ventures":{
-  "harihar-motors.txt":"Harihar Motors\nAuthorized Honda two-wheeler dealership\nTandi, Chitwan, Nepal",
-  "infiniti-tech-labs.txt":"INFINITI TECH LABS PVT. LTD.\nA technology venture focused on innovation and technology-driven solutions."},
- "Projects":{
-  "environmental-monitoring.md":"# IoT Environmental Monitoring\nDeveloping IoT-based systems that sense and report environmental conditions.",
-  "lora-sensor-network.md":"# LoRa Sensor Networks\nLoRa-enabled, long-range, low-power wireless sensor networks.",
-  "embedded-ai.md":"# Embedded AI & Smart Devices\nIntelligent software running on affordable edge hardware.",
-  "automotive-diagnostics.md":"# Automotive Electronic Diagnostics\nElectronic diagnostic systems for vehicles.",
-  "README.md":"Focus: combining affordable hardware, intelligent software, and wireless communication to address real-world challenges."},
+ "Ventures":{"harihar-motors.txt":"Harihar Motors\nAuthorized Honda two-wheeler dealership\nTandi, Chitwan, Nepal","infiniti-tech-labs.txt":"INFINITI TECH LABS PVT. LTD.\nA technology venture focused on innovation and technology-driven solutions."},
+ "Projects":{"environmental-monitoring.md":"# IoT Environmental Monitoring\nDeveloping IoT-based systems that sense and report environmental conditions.","lora-sensor-network.md":"# LoRa Sensor Networks\nLoRa-enabled, long-range, low-power wireless sensor networks.","embedded-ai.md":"# Embedded AI & Smart Devices\nIntelligent software running on affordable edge hardware.","automotive-diagnostics.md":"# Automotive Electronic Diagnostics\nElectronic diagnostic systems for vehicles.","README.md":"Focus: combining affordable hardware, intelligent software, and wireless communication to address real-world challenges."},
  "Interests":{"areas-of-interest.txt":"- Entrepreneurship and Business Innovation\n- Internet of Things (IoT) and Embedded Systems\n- Artificial Intelligence and Edge Computing\n- Robotics and Automation\n- Automotive Electronics and Cybersecurity\n- Environmental Monitoring and Climate Technology\n- Wireless Communication and LoRa Networks\n- Science Diplomacy and Technology Policy\n- Research, Development and Innovation"},
- "Community":{
-  "bagmati-unesco-club.txt":"Bagmati UNESCO Club\nRoles: Secretary; Science Division Lead\n\nEngaged with initiatives around AI ethics, science and technology, sustainable development, and youth participation in international platforms.\n\nAlso interested in science diplomacy, youth engagement, technology policy, and international collaboration.",
-  "tech-communities.txt":"Contributions to technology communities through robotics, IoT initiatives, hackathons, mentoring, and collaborative learning activities."},
+ "Community":{"bagmati-unesco-club.txt":"Bagmati UNESCO Club\nRoles: Secretary; Science Division Lead\n\nEngaged with initiatives around AI ethics, science and technology, sustainable development, and youth participation in international platforms.\n\nAlso interested in science diplomacy, youth engagement, technology policy, and international collaboration.","tech-communities.txt":"Contributions to technology communities through robotics, IoT initiatives, hackathons, mentoring, and collaborative learning activities."},
  "Documents":{"vision.txt":"Vision\n\nTo build impactful technology-driven ventures, develop practical engineering solutions, and contribute to a more connected, intelligent, and sustainable future through innovation, research, and entrepreneurship."}
 };
 const $=s=>document.querySelector(s);
 const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('#'+id).classList.add('on')};
-
-// Boot
-const LOG=["Booting PiOS kernel 6.6.20-v8+","Mounting root filesystem","Starting Network Manager","Starting Bluetooth service","Loading portfolio data","Starting Light Display Manager"];
+const LOG=["Booting PiOS kernel 6.6.20-v8+","Mounting root filesystem","Starting Network Manager","Starting Bluetooth service","Loading portfolio data","Loading games and accessories","Starting Light Display Manager"];
 function boot(){show('boot');const b=$('#boot');b.innerHTML='';let i=0;
- const t=setInterval(()=>{if(i<LOG.length){b.innerHTML+=`[ <span class="ok">OK</span> ] ${LOG[i++]}\n`}else{clearInterval(t);setTimeout(()=>{show('login');$('#go').focus()},400)}},260)}
+ const t=setInterval(()=>{if(i<LOG.length){b.innerHTML+=`[ <span class="ok">OK</span> ] ${LOG[i++]}\n`}else{clearInterval(t);setTimeout(()=>{show('login');$('#go').focus()},400)}},240)}
 boot();
-
-// Login
-function login(){$('#go').textContent='Logging in…';setTimeout(()=>{$('#go').textContent='Log in';show('desk');open('about');toast('Welcome, Saiman. Right-click the desktop for more options.')},500)}
+function login(){$('#go').textContent='Logging in…';setTimeout(()=>{$('#go').textContent='Log in';show('desk');open('about');toast('Welcome! Try the 🍓 menu for games, calculator and notes.')},500)}
 $('#go').onclick=login;document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#login').classList.contains('on')){e.preventDefault();login()}});
-
-// Clock
-setInterval(()=>$('#clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),1000);
-
-// Tray, toast, context menu, wallpaper
+setInterval(()=>$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),1000);
+const APPS=['about','files','projects','ventures','contact','resume','calc','notes','paint','snake','ttt','sensors'];
 const CMDS=['help','whoami','ls','cat','open','date','neofetch','sensors','uptime','history','sudo','clear','exit'];
 const T0=Date.now();
 setInterval(()=>$('#cpu').textContent='CPU '+(8+Math.round(Math.random()*30))+'%',1500);
@@ -166,9 +157,7 @@ const WALLS=['radial-gradient(ellipse at 70% 80%,#a24b63 0,transparent 60%),#5a2
 $('#wall').onclick=()=>{wi=(wi+1)%WALLS.length;$('#desk').style.background=WALLS[wi];$('#ctx').classList.remove('on')};
 $('#desk').addEventListener('contextmenu',e=>{if(e.target.closest('.win,#panel,#menu'))return;e.preventDefault();const c=$('#ctx');c.style.left=Math.min(e.clientX,innerWidth-200)+'px';c.style.top=Math.min(e.clientY,innerHeight-200)+'px';c.classList.add('on')});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ctx'))$('#ctx').classList.remove('on')});
-
-// Desktop icons
-const DESK=[["about","👤","About me"],["files","📁","Home"],["projects","🗂️","Projects"],["ventures","🏢","Ventures"],["resume","📄","vision.txt"],["term","🖥️","Terminal"],["sensors","📡","Sensor monitor"],["contact","✉️","Contact"],["trash","🗑️","Wastebasket"]];
+const DESK=[["about","👤","About me"],["files","📁","Home"],["projects","🗂️","Projects"],["ventures","🏢","Ventures"],["resume","📄","vision.txt"],["term","🖥️","Terminal"],["calc","🧮","Calculator"],["notes","📝","Notes"],["paint","🎨","Paint"],["snake","🐍","Snake"],["ttt","⭕","Tic-Tac-Toe"],["sensors","📡","Sensors"],["contact","✉️","Contact"],["trash","🗑️","Wastebasket"]];
 $('#icons').innerHTML=DESK.map(([k,i,l])=>`<button class="icon" data-open="${k}"><span>${i}</span>${l}</button>`).join('');
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){open(o.dataset.open);$('#menu').classList.remove('on')}
  if(!e.target.closest('#menu,#mbtn'))$('#menu').classList.remove('on')});
@@ -176,8 +165,6 @@ $('#mbtn').onclick=()=>$('#menu').classList.toggle('on');
 $('#logout').onclick=()=>{closeAll();show('login')};
 $('#shut').onclick=()=>{closeAll();show('boot');$('#boot').innerHTML='System halted. Click to power on.';$('#boot').onclick=()=>{$('#boot').onclick=null;boot()}};
 $('#theme').onclick=()=>{const r=document.documentElement,d=matchMedia('(prefers-color-scheme:dark)').matches;const cur=r.dataset.theme||(d?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark'};
-
-// Windows
 let z=10,n=0;const wins={};
 function closeAll(){Object.keys(wins).forEach(k=>kill(k))}
 function kill(k){wins[k].el.remove();wins[k].tb.remove();delete wins[k]}
@@ -204,26 +191,67 @@ function win(k,title,html,w=460,h=320){
  bar.ondblclick=()=>el.classList.toggle('max');
  const rz=document.createElement('div');rz.className='rz';el.appendChild(rz);
  rz.addEventListener('pointerdown',e=>{e.stopPropagation();rz.setPointerCapture(e.pointerId);const sw=el.offsetWidth,sh=el.offsetHeight,sx=e.clientX,sy=e.clientY;
-  rz.onpointermove=m=>{el.style.width=Math.max(260,sw+m.clientX-sx)+'px';el.style.height=Math.max(150,sh+m.clientY-sy)+'px'};rz.onpointerup=()=>rz.onpointermove=null});
+  rz.onpointermove=m=>{el.style.width=Math.max(240,sw+m.clientX-sx)+'px';el.style.height=Math.max(150,sh+m.clientY-sy)+'px'};rz.onpointerup=()=>rz.onpointermove=null});
  focus(k);return el}
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function file(dir,f){win('f:'+dir+f,f+' — Text Editor',`<pre class="mono">${esc(FS[dir][f])}</pre>`,440,300)}
 function files(dir){
  const el=win('files','File Manager','',520,340),b=el.querySelector('.body');b.style.padding=0;
  const items=dir?Object.keys(FS[dir]).map(f=>`<button class="icon" data-f="${f}"><span>📄</span>${f}</button>`):Object.keys(FS).map(d=>`<button class="icon" data-d="${d}"><span>📁</span>${d}</button>`);
- b.innerHTML=`<div class="path mono">${dir?`<a href="#" data-up>/home/guest</a>/${dir}`:'/home/guest'}</div><div class="fm">${items.join('')}</div>`;
+ b.innerHTML=`<div class="path mono">${dir?`<span><a href="#" data-up>/home/guest</a>/${dir}</span>`:'/home/guest'}</div><div class="fm">${items.join('')}</div>`;
  b.onclick=e=>{const t=e.target.closest('[data-d],[data-f],[data-up]');if(!t)return;e.preventDefault();
   t.dataset.d?files(t.dataset.d):t.dataset.f?file(dir,t.dataset.f):files()}}
 function open(k){
- if(k==='files')return files();
+ const F={files,term,calc,notes,paint,snake,ttt,sensors};if(F[k])return F[k]();
  if(k==='projects')return files('Projects');
  if(k==='ventures')return files('Ventures');
  if(k==='resume')return file('Documents','vision.txt');
- if(k==='about')return win('about','About me',`<h2>${ME.name}</h2><p><b>${ME.role}</b></p><p>Nepal-based entrepreneur and computer engineer building practical solutions at the intersection of engineering, innovation, and entrepreneurship.</p><p>Runs <b>Harihar Motors</b> (authorized Honda two-wheeler dealership, Tandi, Chitwan) and <b>INFINITI TECH LABS PVT. LTD.</b></p><p>Explore the <b>Home</b> folder for projects, interests and community work, or open the <b>Terminal</b> and type <span class="mono">help</span>.</p>`,460,340);
+ if(k==='about')return win('about','About me',`<h2>${ME.name}</h2><p><b>${ME.role}</b></p><p>Nepal-based entrepreneur and computer engineer building practical solutions at the intersection of engineering, innovation, and entrepreneurship.</p><p>Runs <b>Harihar Motors</b> (authorized Honda two-wheeler dealership, Tandi, Chitwan) and <b>INFINITI TECH LABS PVT. LTD.</b></p><p>Explore the <b>Home</b> folder, play a game from the 🍓 menu, or open the <b>Terminal</b> and type <span class="mono">help</span>.</p>`,460,340);
  if(k==='contact')return win('contact','Contact',`<h2>Get in touch</h2><p>${ME.name}<br>Tandi, Chitwan, Nepal</p><p>Harihar Motors · INFINITI TECH LABS PVT. LTD.</p>`,380,220);
- if(k==='trash')return win('trash','Wastebasket','<p>The wastebasket is empty.</p>',320,160);
- if(k==='term')return term();
- if(k==='sensors')return sensors()}
+ if(k==='trash')return win('trash','Wastebasket','<p>The wastebasket is empty.</p>',320,160)}
+function calc(){if(wins.calc)return focus('calc');const b=win('calc','Calculator','',260,350).querySelector('.body');
+ b.innerHTML=`<input class="cd mono" readonly value="0" aria-label="Display"><div class="cg">${['C','(',')','/','7','8','9','*','4','5','6','-','1','2','3','+','0','.','⌫','='].map(k=>`<button>${k}</button>`).join('')}</div>`;
+ const d=b.querySelector('.cd');let e='';
+ const press=k=>{if(k==='C')e='';else if(k==='⌫')e=e.slice(0,-1);else if(k==='='){try{e=/^[\d+\-*/().]+$/.test(e)?String(+Function('return('+e+')')().toFixed(10)):'Error'}catch{e='Error'}}else{if(e==='Error')e='';e+=k}d.value=e||'0'};
+ b.querySelector('.cg').onclick=v=>{const t=v.target.closest('button');if(t)press(t.textContent)};
+ wins.calc.el.addEventListener('keydown',v=>{const k=v.key==='Enter'?'=':v.key==='Backspace'?'⌫':v.key==='Escape'?'C':v.key;if('0123456789.+-*/()=⌫C'.includes(k)&&k.length===1){v.preventDefault();press(k)}});
+ wins.calc.el.tabIndex=0;wins.calc.el.focus()}
+function notes(){if(wins.notes)return focus('notes');const b=win('notes','Notes','',420,320).querySelector('.body');b.style.padding=0;
+ let v='';try{v=localStorage.getItem('pios-notes')||''}catch{}
+ b.innerHTML='<textarea class="nt mono" placeholder="Write anything… it saves automatically in this browser." aria-label="Notes"></textarea>';
+ const ta=b.querySelector('textarea');ta.value=v;ta.focus();ta.oninput=()=>{try{localStorage.setItem('pios-notes',ta.value)}catch{}}}
+function paint(){if(wins.paint)return focus('paint');const b=win('paint','Paint','',520,400).querySelector('.body');b.style.padding=0;
+ b.innerHTML='<div class="path"><input type="color" value="#4a90d9" aria-label="Colour"><input type="range" min="1" max="30" value="5" aria-label="Brush size"><button>Clear</button></div><canvas class="pc"></canvas>';
+ const [col,sz]=b.querySelectorAll('input'),cv=b.querySelector('canvas'),c=cv.getContext('2d');let dn=0;
+ const fit=()=>{cv.width=cv.clientWidth;cv.height=cv.clientHeight;c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height)};
+ setTimeout(fit,30);b.querySelector('button').onclick=fit;
+ cv.onpointerdown=e=>{dn=1;cv.setPointerCapture(e.pointerId);c.beginPath();c.moveTo(e.offsetX,e.offsetY)};
+ cv.onpointermove=e=>{if(!dn)return;c.strokeStyle=col.value;c.lineWidth=sz.value;c.lineCap=c.lineJoin='round';c.lineTo(e.offsetX,e.offsetY);c.stroke()};
+ cv.onpointerup=()=>dn=0}
+function snake(){if(wins.snake)return focus('snake');const b=win('snake','Snake','',320,390).querySelector('.body');
+ let best=0;try{best=+localStorage.getItem('pios-snake')||0}catch{}
+ b.innerHTML=`<div class="gh">Score <b>0</b> · Best <i>${best}</i> · arrows/WASD or swipe</div><canvas class="gc" width="280" height="280" tabindex="0" aria-label="Snake game"></canvas>`;
+ const cv=b.querySelector('canvas'),c=cv.getContext('2d'),sc=b.querySelector('b'),bs=b.querySelector('i'),N=20,S=14,r=n=>Math.floor(Math.random()*n);let s,d,nd,f,pts;
+ const rf=()=>{do f=[r(N),r(N)];while(s.some(p=>p[0]==f[0]&&p[1]==f[1]))};
+ const reset=()=>{s=[[10,10],[9,10],[8,10]];d=nd=[1,0];pts=0;sc.textContent=0;rf()};
+ const step=()=>{if(!wins.snake)return clearInterval(iv);if(wins.snake.el.style.display==='none')return;d=nd;const h=[s[0][0]+d[0],s[0][1]+d[1]];
+  if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||s.some(p=>p[0]==h[0]&&p[1]==h[1])){if(pts>best){best=pts;bs.textContent=best;try{localStorage.setItem('pios-snake',best)}catch{}}toast('Game over — score '+pts);reset()}
+  else{s.unshift(h);if(h[0]==f[0]&&h[1]==f[1]){sc.textContent=++pts;rf()}else s.pop()}
+  c.fillStyle='#111';c.fillRect(0,0,280,280);c.fillStyle='#d33';c.fillRect(f[0]*S,f[1]*S,S-1,S-1);c.fillStyle='#5c5';s.forEach(p=>c.fillRect(p[0]*S,p[1]*S,S-1,S-1))};
+ const K={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
+ const turn=v=>{if(v&&!(v[0]==-d[0]&&v[1]==-d[1]))nd=v};
+ cv.onkeydown=e=>{const v=K[e.key];if(v){e.preventDefault();turn(v)}};
+ let px,py;cv.onpointerdown=e=>{cv.focus();px=e.clientX;py=e.clientY};
+ cv.onpointerup=e=>{const dx=e.clientX-px,dy=e.clientY-py;if(Math.abs(dx)+Math.abs(dy)>20)turn(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)])};
+ reset();const iv=setInterval(step,120);setTimeout(()=>cv.focus(),50)}
+function ttt(){if(wins.ttt)return focus('ttt');const b=win('ttt','Tic-Tac-Toe','',280,350).querySelector('.body');
+ const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];let B;
+ const W=p=>L.some(l=>l.every(i=>B[i]===p));
+ const end=()=>W('X')?'You win! 🎉':W('O')?'The Pi wins 🤖':B.every(Boolean)?'Draw':'';
+ const draw=m=>{b.innerHTML=`<div class="gh">${m}</div><div class="tg">${B.map((v,i)=>`<button data-i="${i}">${v}</button>`).join('')}</div><button class="btn">New game</button>`};
+ const ai=()=>{const e=B.map((v,i)=>v?-1:i).filter(i=>i>=0);for(const p of['O','X'])for(const i of e){B[i]=p;const w=W(p);B[i]='';if(w)return i}return e.includes(4)?4:e[Math.floor(Math.random()*e.length)]};
+ const reset=()=>{B=Array(9).fill('');draw('You are X — your move')};
+ b.onclick=e=>{if(e.target.classList.contains('btn'))return reset();const i=e.target.dataset.i;if(i==null||B[i]||end())return;B[i]='X';if(!end())B[ai()]='O';draw(end()||'Your turn')};reset()}
 function sensors(){
  if(wins.sensors){focus('sensors');return}
  const el=win('sensors','Sensor Monitor — LoRa node 01','',500,360),b=el.querySelector('.body');
@@ -238,30 +266,29 @@ function sensors(){
   b.querySelector('#slog').textContent=`${new Date().toLocaleTimeString()}  packet received · SF7 · 868 MHz`};
  const iv=setInterval(tick,1000);tick()}
 function term(){
- const el=win('term','Terminal','',540,320),b=el.querySelector('.body');b.style.padding=0;
+ const el=win('term','Terminal','',540,320),b=el.querySelector('.body');if(b.querySelector('.term'))return;b.style.padding=0;
  b.innerHTML='<div class="term mono"><div class="out">Type <b>help</b> for commands.\n</div><span class="p">saiman@raspberrypi</span>:<span class="d">~</span>$ <input aria-label="Command" autocomplete="off"></div>';
  const out=b.querySelector('.out'),inp=b.querySelector('input'),t=b.querySelector('.term');out.style.whiteSpace='pre-wrap';
  const hist=[];let hi=0;t.onclick=()=>inp.focus();setTimeout(()=>inp.focus(),50);
  inp.onkeydown=e=>{
   if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();hi=Math.max(0,Math.min(hist.length,hi+(e.key==='ArrowUp'?-1:1)));inp.value=hist[hi]||'';return}
-  if(e.key==='Tab'){e.preventDefault();const w=inp.value.split(' '),last=w.pop(),pool=[...CMDS,...Object.keys(FS),...Object.values(FS).flatMap(Object.keys),'about','files','projects','ventures','contact','resume'],m=[...new Set(pool.filter(x=>x.startsWith(last)))];if(m.length===1){w.push(m[0]);inp.value=w.join(' ')}else if(m.length)out.textContent+=m.join('  ')+'\n';return}
+  if(e.key==='Tab'){e.preventDefault();const w=inp.value.split(' '),last=w.pop(),pool=[...CMDS,...APPS,...Object.keys(FS),...Object.values(FS).flatMap(Object.keys)],m=[...new Set(pool.filter(x=>x.startsWith(last)))];if(m.length===1){w.push(m[0]);inp.value=w.join(' ')}else if(m.length)out.textContent+=m.join('  ')+'\n';return}
   if(e.key!=='Enter')return;if(inp.value.trim()){hist.push(inp.value);hi=hist.length}const [c,...a]=inp.value.trim().split(/\s+/),arg=a.join(' ');let r='';
   const all=Object.entries(FS).flatMap(([d,fs])=>Object.keys(fs).map(f=>[d,f]));
-  switch(c){case'help':r='help, whoami, ls [dir], cat <file>, open <app>, sensors, neofetch, uptime, history, date, clear, exit\nTip: Tab completes, ↑/↓ browse history';break;
-   case'sensors':open('sensors');r='Opening sensor monitor…';break;
+  switch(c){case'help':r='help, whoami, ls [dir], cat <file>, open <app>, neofetch, uptime, history, date, clear, exit\nApps: '+APPS.join(', ')+'\nShortcut: type an app name (e.g. snake, calc) to launch it\nTip: Tab completes, ↑/↓ browse history';break;
    case'uptime':r='up '+Math.floor((Date.now()-T0)/60000)+' min, 1 user';break;
    case'history':r=hist.map((h,i)=>(i+1)+'  '+h).join('\n');break;
    case'sudo':r='saiman is not in the sudoers file. This incident will be reported.';break;
    case'whoami':r=`${ME.name} — ${ME.role}`;break;
    case'ls':r=arg&&FS[arg]?Object.keys(FS[arg]).join('  '):Object.keys(FS).join('/  ')+'/';break;
    case'cat':{const m=all.find(([,f])=>f===arg);r=m?FS[m[0]][m[1]]:`cat: ${arg||'?'}: No such file`;break}
-   case'open':['about','files','projects','ventures','contact','resume'].includes(arg)?(open(arg),r='Opening '+arg):r='Apps: about, files, projects, ventures, contact, resume';break;
+   case'open':APPS.includes(arg)?(open(arg),r='Opening '+arg):r='Apps: '+APPS.join(', ');break;
    case'date':r=new Date().toString();break;
-   case'neofetch':r=`saiman@raspberrypi\nOS: PiOS (portfolio edition)\nUser: ${ME.name}\nRole: Entrepreneur, Computer Engineer\nBase: Chitwan, Nepal\nVentures: Harihar Motors, INFINITI TECH LABS\nFocus: IoT, Embedded AI, LoRa, Robotics`;break;
+   case'neofetch':r=`saiman@raspberrypi\nOS: PiOS (portfolio edition)\nUser: ${ME.name}\nRole: Entrepreneur, Computer Engineer\nBase: Chitwan, Nepal\nVentures: Harihar Motors, INFINITI TECH LABS\nFocus: IoT, Embedded AI, LoRa, Robotics\nApps: ${APPS.length} installed`;break;
    case'clear':out.textContent='';inp.value='';return;
    case'exit':kill('term');return;
    case undefined:case'':break;
-   default:r=`bash: ${c}: command not found`}
+   default:if(APPS.includes(c)){open(c);r='Launching '+c+'…'}else r=`bash: ${c}: command not found`}
   out.textContent+=`saiman@raspberrypi:~$ ${inp.value}\n${r?r+'\n':''}`;inp.value='';t.scrollTop=t.scrollHeight}}
 </script>
 </body>
