@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Saiman Pokhrel — PiOS Portfolio</title>
-<meta name="claude:search" content="A personal portfolio styled as a Raspberry Pi desktop operating system. Visitors boot up, log in, then open folders, text files, a working terminal, a calculator, a notes app, a paint program and games like Snake and Tic-Tac-Toe. Grey top panel, draggable windows, file manager and terminal emulator.">
+<meta name="claude:search" content="A personal portfolio styled as a Raspberry Pi desktop operating system. Visitors boot up, log in, then open folders, text files, a working terminal, a calculator, a notes app, a paint program, settings, a task manager and games like Snake and Minesweeper. Grey top panel, draggable windows, file manager and terminal emulator.">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Noto+Sans+Mono&display=swap" rel="stylesheet">
 <style>
 :root{--panel:#ededed;--panel-t:#222;--win:#fafafa;--win-t:#1d1d1d;--title:#dcdcdc;--sel:#4a90d9;--line:#bdbdbd;--wall:#5a2a3a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -79,6 +79,16 @@ pre{white-space:pre-wrap;margin:0;font-size:13px}
 a{color:var(--sel)}
 @media (max-width:600px){#icons{grid-auto-flow:row;grid-template-columns:repeat(4,84px);grid-template-rows:none;height:auto}}
 @media (prefers-reduced-motion:no-preference){.win{animation:pop .12s ease-out}@keyframes pop{from{transform:scale(.96);opacity:0}}}
+.dlg{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:9500;padding:12px}
+.dlg>div{background:var(--win);color:var(--win-t);border:1px solid var(--line);border-radius:6px;padding:14px;width:min(340px,100%)}
+.fld{width:100%;font:inherit;padding:7px;background:var(--win);color:var(--win-t);border:1px solid var(--line);border-radius:3px}
+.tb{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--line);align-items:center;font-size:12px}
+.tb button,.row button{border:1px solid var(--line);background:var(--title);color:var(--win-t);border-radius:3px;padding:3px 9px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
+.fm .sel{border-color:var(--sel);background:#4a90d955}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px}.cal .today{background:var(--sel);color:#fff;border-radius:3px}
+.ms{display:grid;grid-template-columns:repeat(9,28px);gap:2px;justify-content:center}.ms button{height:28px;padding:0;border:1px solid var(--line);background:var(--title);color:var(--win-t)}.ms .o{background:var(--win)}
+.sw{width:54px;height:36px;border:2px solid var(--line);border-radius:3px}
 </style>
 </head>
 <body>
@@ -290,6 +300,108 @@ function term(){
    case undefined:case'':break;
    default:if(APPS.includes(c)){open(c);r='Launching '+c+'…'}else r=`bash: ${c}: command not found`}
   out.textContent+=`saiman@raspberrypi:~$ ${inp.value}\n${r?r+'\n':''}`;inp.value='';t.scrollTop=t.scrollHeight}}
+</script>
+<script>
+// ---------- storage ----------
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('Could not save in this browser')}};
+const BASE=JSON.stringify(FS),saved=get('pios-fs',null);
+let TRASH=[];
+function load(t){Object.keys(FS).forEach(k=>delete FS[k]);Object.assign(FS,t)}
+if(saved&&saved.base===BASE){load(saved.tree);TRASH=saved.trash}
+const save=()=>{put('pios-fs',{base:BASE,tree:FS,trash:TRASH});refresh()};
+// ---------- paths ----------
+const isDir=n=>n!==null&&typeof n==='object';
+const own=(o,k)=>isDir(o)&&Object.prototype.hasOwnProperty.call(o,k);
+const node=p=>p.reduce((n,k)=>own(n,k)?n[k]:undefined,FS);
+const valid=s=>/^[\w\-.()]{1,40}$/.test(s)&&!['.','..','__proto__'].includes(s);
+function path(str,cwd){str=str.replace(/^(~|\/home\/guest)/,'/');const p=str.startsWith('/')?[]:[...cwd];str.split('/').forEach(s=>{if(s==='..')p.pop();else if(s&&s!=='.')p.push(s)});return p}
+function make(p,val){const d=node(p.slice(0,-1)),k=p[p.length-1];if(!isDir(d))return 'No such folder';if(!valid(k||''))return 'Use letters, numbers, . - _ ( ) only';if(own(d,k))return k+' already exists';d[k]=val;save();return ''}
+function trash(p){const d=node(p.slice(0,-1)),k=p[p.length-1];if(!own(d,k))return 'No such file';TRASH.push({p,n:d[k]});delete d[k];save();return ''}
+function move(a,b,copy){const n=node(a);if(n===undefined||!a.length)return 'No such file';if(isDir(node(b)))b=[...b,a[a.length-1]];if((b.join('/')+'/').startsWith(a.join('/')+'/'))return 'Cannot put an item inside itself';const r=make(b,JSON.parse(JSON.stringify(n)));if(r)return r;if(!copy){delete node(a.slice(0,-1))[a[a.length-1]];save()}return ''}
+// ---------- dialog ----------
+function ask(title,val,done){const d=document.createElement('div');d.className='dlg';d.innerHTML='<div><b></b><input class="fld" autocomplete="off"><button class="btn">OK</button></div>';d.querySelector('b').textContent=title;const i=d.querySelector('input');i.value=val;const ok=()=>{d.remove();done(i.value.trim())};d.querySelector('button').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok();if(e.key==='Escape')d.remove()};d.onclick=e=>{if(e.target===d)d.remove()};$('#desk').appendChild(d);i.focus()}
+// ---------- editor ----------
+function edit(p){if(typeof node(p)!=='string')return toast('File not found');const k='f:'+p.join('/'),had=wins[k];const el=win(k,p[p.length-1]+' — Text Editor','',440,320);if(had)return;const b=el.querySelector('.body');b.style.padding=0;b.innerHTML='<textarea class="nt mono" aria-label="File contents"></textarea>';const t=b.firstChild;t.value=node(p);t.oninput=()=>{const d=node(p.slice(0,-1));if(own(d,p[p.length-1])){d[p[p.length-1]]=t.value;put('pios-fs',{base:BASE,tree:FS,trash:TRASH})}else toast('This file was moved or deleted')}}
+file=(d,f)=>edit([d,f]);
+// ---------- file manager ----------
+let at=[],sel=null,clip=null;
+function refresh(){if(wins.files)draw();if(wins.trash)bin()}
+function draw(){const b=wins.files.el.querySelector('.body');b.style.padding=0;if(!isDir(node(at)))at=[];
+ b.innerHTML=`<div class="tb">${['Up','New folder','New file','Rename','Copy','Paste','Delete'].map(x=>`<button data-a="${x}">${x}</button>`).join('')}</div><div class="path mono">/home/guest/${at.join('/')}</div><div class="fm">${Object.entries(node(at)).map(([k,v])=>`<button class="icon${sel===k?' sel':''}" data-n="${k}"><span>${isDir(v)?'📁':'📄'}</span>${k}</button>`).join('')||'<p>This folder is empty. Use New file to add one.</p>'}</div>`;
+ b.onclick=e=>{const t=e.target.closest('button');if(!t)return;const n=t.dataset.n,a=t.dataset.a,say=r=>r&&toast(r);
+  if(n){if(sel===n){sel=null;const p=[...at,n];if(isDir(node(p))){at=p;draw()}else{draw();edit(p)}}else{sel=n;draw()}return}
+  if(a==='Up'){at=at.slice(0,-1);sel=null;return draw()}
+  if(a==='New folder'||a==='New file')return ask(a+' name','',v=>v&&say(make([...at,v],a==='New file'?'':{})));
+  if(a==='Paste')return say(clip?move(clip,at,true):'Copy something first');
+  if(!sel||!own(node(at),sel))return toast('Select an item first (tap again to open)');
+  const p=[...at,sel];if(a==='Copy'){clip=p;toast('Copied '+sel)}if(a==='Delete'){say(trash(p));sel=null}
+  if(a==='Rename')ask('Rename to',sel,v=>{if(v&&v!==sel){say(own(node(at),v)?v+' already exists':move(p,[...at,v]));sel=null;draw()}})}}
+files=d=>{win('files','File Manager','',540,380);if(d&&own(FS,d))at=[d];sel=null;draw()};
+function bin(){const b=wins.trash.el.querySelector('.body');b.innerHTML=TRASH.length?TRASH.map((t,i)=>`<div class="row"><span>${t.p.join('/')}</span><button data-r="${i}">Restore</button></div>`).join('')+'<button class="btn">Empty wastebasket</button>':'<p>The wastebasket is empty.</p>';
+ b.onclick=e=>{const i=e.target.dataset.r;if(i!==undefined){const t=TRASH[i],parent=isDir(node(t.p.slice(0,-1)))?t.p:[t.p[t.p.length-1]];const r=make(parent,t.n);if(r)return toast(r);TRASH.splice(i,1);save()}else if(e.target.classList.contains('btn')){TRASH=[];save()}}}
+// ---------- terminal ----------
+term=()=>{const had=wins.term,el=win('term','Terminal','',560,340);if(had)return;const b=el.querySelector('.body');b.style.padding=0;
+ b.innerHTML='<div class="term mono"><div style="white-space:pre-wrap">Type help for commands.\n</div><span class="p"></span> <input aria-label="Command" autocomplete="off"></div>';
+ const t=b.firstChild,out=t.firstChild,pr=t.querySelector('.p'),inp=t.querySelector('input'),H=[];let cwd=[],hi=0;
+ const ps=()=>'saiman@raspberrypi:~'+cwd.map(x=>'/'+x).join('')+'$';pr.textContent=ps();t.onclick=()=>inp.focus();inp.focus();
+ const C={help:()=>'Files: ls cd pwd cat tree mkdir touch rm cp mv edit, echo text > file\nSystem: open <app> neofetch whoami date uptime history clear exit\nApps: '+APPS.join(', '),
+  pwd:()=>'/home/guest/'+cwd.join('/'),
+  ls:a=>{const n=node(path(a[0]||'.',cwd));return isDir(n)?Object.keys(n).map(k=>isDir(n[k])?k+'/':k).join('  '):'ls: no such folder'},
+  cd:a=>{const p=path(a[0]||'~',cwd);if(!isDir(node(p)))return 'cd: no such folder';cwd=p;return ''},
+  cat:a=>{const n=node(path(a[0]||'',cwd));return typeof n==='string'?n:'cat: not a file'},
+  tree:()=>{const w=(n,d)=>Object.entries(n).map(([k,v])=>'  '.repeat(d)+k+(isDir(v)?'/\n'+w(v,d+1):'\n')).join('');return w(node(cwd)||{},0)},
+  mkdir:a=>make(path(a[0]||'',cwd),{}),touch:a=>make(path(a[0]||'',cwd),''),
+  rm:a=>a[0]?trash(path(a[0],cwd)):'rm: name a file',
+  cp:a=>a[1]?move(path(a[0],cwd),path(a[1],cwd),true):'cp: source destination',
+  mv:a=>a[1]?move(path(a[0],cwd),path(a[1],cwd)):'mv: source destination',
+  edit:a=>{edit(path(a[0]||'',cwd));return ''},
+  echo:(a,raw)=>{const m=raw.match(/^echo\s+(.*?)\s*>\s*(\S+)$/);if(!m)return a.join(' ');const p=path(m[2],cwd),d=node(p.slice(0,-1)),k=p[p.length-1];if(own(d,k)&&!isDir(d[k])){d[k]=m[1];save();return ''}return make(p,m[1])},
+  open:a=>APPS.includes(a[0])?(open(a[0]),''):'Apps: '+APPS.join(', '),
+  whoami:()=>ME.name+' — '+ME.role,date:()=>new Date().toString(),uptime:()=>'up '+Math.floor((Date.now()-T0)/60000)+' min',history:()=>H.join('\n'),sudo:()=>'saiman is not in the sudoers file.',
+  neofetch:()=>`OS: PiOS (portfolio edition)\nUser: ${ME.name}\nBase: Chitwan, Nepal\nVentures: Harihar Motors, INFINITI TECH LABS\nApps: ${APPS.length}`};
+ inp.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();hi=Math.max(0,Math.min(H.length,hi+(e.key==='ArrowUp'?-1:1)));inp.value=H[hi]||'';return}
+  if(e.key==='Tab'){e.preventDefault();const w=inp.value.split(' '),l=w.pop(),m=[...Object.keys(C),...APPS,...Object.keys(node(cwd)||{})].filter(x=>x.startsWith(l));if(m.length===1){w.push(m[0]);inp.value=w.join(' ')}else out.textContent+=m.join('  ')+'\n';return}
+  if(e.key!=='Enter')return;const raw=inp.value.trim(),[c,...a]=raw.split(/\s+/);if(raw){H.push(raw);hi=H.length}inp.value='';
+  if(c==='clear')return void(out.textContent='');if(c==='exit')return kill('term');
+  const r=!c?'':own(C,c)?C[c](a,raw):APPS.includes(c)?(open(c),''):c+': command not found';
+  out.textContent+=ps()+' '+raw+'\n'+(r?r+'\n':'');pr.textContent=ps();t.scrollTop=t.scrollHeight}};
+// ---------- new apps ----------
+const fresh=(k,t,w,h)=>{if(wins[k]){focus(k);return null}return win(k,t,'',w,h).querySelector('.body')};
+const every=(k,ms,fn)=>{const el=wins[k].el,i=setInterval(()=>wins[k]?.el===el?fn():clearInterval(i),ms);fn()};
+function settings(){const b=fresh('settings','Settings',380,340);if(!b)return;b.innerHTML=`<h2>Wallpaper</h2>${WALLS.map((w,i)=>`<button class="sw" data-w="${i}" aria-label="Wallpaper ${i+1}" style="background:${w}"></button>`).join(' ')}<div class="row">Accent colour<input type="color" value="${get('pios-accent','#4a90d9')}"></div><div class="row">Theme<button data-t>Switch light / dark</button></div><div class="row">Files<button data-x>Restore original files</button></div>`;
+ b.querySelector('input').oninput=e=>{document.documentElement.style.setProperty('--sel',e.target.value);put('pios-accent',e.target.value)};
+ b.onclick=e=>{const d=e.target.dataset;if(d.w){$('#desk').style.background=WALLS[d.w];put('pios-wall',+d.w)}if('t'in d)$('#theme').click();if('x'in d)ask('Type RESET to erase your file changes','',v=>{if(v==='RESET'){load(JSON.parse(BASE));TRASH=[];save();toast('Files restored')}})}}
+function tasks(){const b=fresh('tasks','Task Manager',360,300);if(!b)return;every('tasks',1000,()=>{const h=Object.keys(wins).map(k=>`<div class="row"><span>${wins[k].tb.textContent}</span><button data-k="${k}">End task</button></div>`).join('');if(b.dataset.h!==h)b.innerHTML=b.dataset.h=h});b.onclick=e=>{const k=e.target.dataset.k;if(k&&wins[k])kill(k)}}
+function clock(){const b=fresh('clock','Clock and Calendar',320,400);if(!b)return;const n=new Date(),y=n.getFullYear(),m=n.getMonth();
+ b.innerHTML=`<h2></h2><b>${n.toLocaleString([],{month:'long',year:'numeric'})}</b><div class="cal">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<small>${d}</small>`).join('')}${'<i></i>'.repeat(new Date(y,m,1).getDay())}${Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>`<span class="${i+1===n.getDate()?'today':''}">${i+1}</span>`).join('')}</div><div class="row">Stopwatch <b class="mono">0.0 s</b><button>Start</button></div>`;
+ const h=b.querySelector('h2'),o=b.querySelector('.row b'),btn=b.querySelector('button');let s=0,sum=0;
+ btn.onclick=()=>{if(s){sum+=Date.now()-s;s=0;btn.textContent='Start'}else{s=Date.now();btn.textContent='Stop'}};
+ every('clock',100,()=>{h.textContent=new Date().toLocaleTimeString();o.textContent=((sum+(s?Date.now()-s:0))/1000).toFixed(1)+' s'})}
+function mines(){const b=fresh('mines','Minesweeper',320,390);if(!b)return;let M,O,F,over,flag=false;
+ const near=i=>[-1,0,1].flatMap(r=>[-1,0,1].map(c=>{const y=(i/9|0)+r,x=i%9+c;return y>=0&&y<9&&x>=0&&x<9?y*9+x:-1})).filter(j=>j>=0&&j!==i);
+ const count=i=>near(i).filter(j=>M.has(j)).length;
+ const show=m=>{b.innerHTML=`<div class="tb"><button data-n>New game</button><button data-f>Flag mode: ${flag?'on':'off'}</button> ${m}</div><div class="ms">${Array.from({length:81},(_,i)=>`<button data-i="${i}" class="${O.has(i)?'o':''}">${over&&M.has(i)?'💣':O.has(i)?count(i)||'':F.has(i)?'🚩':''}</button>`).join('')}</div>`};
+ const reset=()=>{M=null;O=new Set;F=new Set;over=false;show('10 mines')};
+ const reveal=i=>{if(O.has(i)||F.has(i))return;O.add(i);if(!M.has(i)&&!count(i))near(i).forEach(reveal)};
+ const act=(i,f)=>{if(over||O.has(i))return;if(f){F.has(i)?F.delete(i):F.add(i);return show('10 mines')}if(F.has(i))return;
+  if(!M){M=new Set;while(M.size<10){const j=Math.random()*81|0;if(j!==i)M.add(j)}}reveal(i);
+  if(M.has(i)){over=true;show('You hit a mine')}else if(O.size===71){over=true;show('You win')}else show('10 mines')};
+ b.onclick=e=>{const d=e.target.dataset;if('n'in d)reset();else if('f'in d){flag=!flag;show('10 mines')}else if(d.i)act(+d.i,flag)};
+ b.oncontextmenu=e=>{e.preventDefault();if(e.target.dataset.i)act(+e.target.dataset.i,true)};reset()}
+// ---------- wiring ----------
+const oldOpen=open,NEW={settings,tasks,clock,mines,trash:()=>{win('trash','Wastebasket','',360,280);bin()}};
+open=k=>NEW[k]?NEW[k]():oldOpen(k);
+APPS.push('term','files','settings','tasks','clock','mines','trash');
+const extra=[['settings','⚙️','Settings'],['tasks','📊','Task manager'],['clock','🕒','Clock'],['mines','💣','Minesweeper']];
+extra.forEach(([k,i,l])=>{const m=document.createElement('button');m.dataset.open=k;m.textContent=i+' '+l;$('#menu').insertBefore(m,$('#menu hr'));$('#icons').insertAdjacentHTML('beforeend',`<button class="icon" data-open="${k}"><span>${i}</span>${l}</button>`)});
+const run=()=>ask('Run an app (e.g. calc, mines, settings)','',v=>{if(!v)return;APPS.includes(v)?open(v):toast('No app called '+v)});
+$('#tasks').insertAdjacentHTML('beforebegin','<button id="run" aria-label="Run an app">🔍</button>');$('#run').onclick=run;
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.code==='Space'&&$('#desk').classList.contains('on')){e.preventDefault();run()}});
+let drag=null;document.addEventListener('pointerdown',e=>{drag=e.target.closest('.bar')&&!e.target.closest('button')?e.target.closest('.win'):null},true);
+document.addEventListener('pointerup',e=>{if(drag&&!drag.classList.contains('max')){if(e.clientY<=38)drag.classList.add('max');else if(e.clientX<12||e.clientX>innerWidth-12)Object.assign(drag.style,{left:e.clientX<12?'0':'50%',top:'36px',width:'50%',height:'calc(100% - 36px)'})}drag=null},true);
+const ac=get('pios-accent',null);if(ac)document.documentElement.style.setProperty('--sel',ac);
+const wl=get('pios-wall',null);if(wl!==null&&WALLS[wl])$('#desk').style.background=WALLS[wl];
 </script>
 </body>
 </html>
